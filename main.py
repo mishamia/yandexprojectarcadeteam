@@ -1,6 +1,8 @@
 import arcade
 
 # Константы
+from pyglet.graphics import Batch
+
 SCREEN_WIDTH = 1024
 SCREEN_HEIGHT = 768
 SCREEN_TITLE = "Космический мусорщик"
@@ -20,22 +22,17 @@ class GameWindow(arcade.Window):
         self.down_pressed = False
         self.left_pressed = False
         self.right_pressed = False
-        arcade.set_background_color(arcade.color.BLACK)
 
     def setup(self):
         self.robot_list = arcade.SpriteList()
-        self.background_list = arcade.SpriteList()
-        self.background = arcade.Sprite("images/space_sky.png")
-        self.background.center_x = SCREEN_WIDTH // 2
-        self.background.center_y = SCREEN_HEIGHT // 2
-        self.background_list.append(self.background)
+        self.texture = arcade.load_texture("images/space_sky.png")
         from robot import Robot
         self.robot = Robot()
         self.robot_list.append(self.robot)
 
     def on_draw(self):
         self.clear()
-        self.background_list.draw()
+        arcade.draw_texture_rect(self.texture, arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
         self.robot_list.draw()
         self.draw_info()
 
