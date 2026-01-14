@@ -1,15 +1,11 @@
 import arcade
 
-ROBOT_SCALE = 0.5
 SCREEN_WIDTH = 1024
 SCREEN_HEIGHT = 768
-ROBOT_SPEED = 5
-ROBOT_SPEED_BOOST = 10  # скорость при ускорении
-ROBOT_SCALE = 0.5
 
 
 class Robot(arcade.Sprite):
-    def __init__(self, robot_scale=ROBOT_SCALE):
+    def __init__(self, robot_scale=0.5):
         super().__init__("images/robot.png", scale=robot_scale)
         self.health = 3
         self.energy = 100
