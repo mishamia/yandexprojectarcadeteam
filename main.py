@@ -21,10 +21,6 @@ class GameWindow(arcade.Window):
         self.robot_list = arcade.SpriteList()
         self.robot = Robot()
         self.robot_list.append(self.robot)
-        # self.up_pressed = False
-        # self.down_pressed = False
-        # self.left_pressed = False
-        # self.right_pressed = False
         self.asteroids_list = arcade.SpriteList()
         for _ in range(ASTEROID_COUNT):
             asteroid = Asteroid()
@@ -58,36 +54,8 @@ class GameWindow(arcade.Window):
                 # self.robot.health -= 1 if self.robot.health > 0 else 0
 
         self.robot_list.update()
-        # dx, dy = 0, 0
-        # if self.up_pressed and not self.down_pressed:
-        #     dy = current_speed
-        # elif self.down_pressed and not self.up_pressed:
-        #     dy = -current_speed
-        # if self.left_pressed and not self.right_pressed:
-        #     dx = -current_speed
-        # elif self.right_pressed and not self.left_pressed:
-        #     dx = current_speed
-        # if dx != 0 and dy != 0:
-        #     dx *= 0.7071  # 1/√2
-        #     dy *= 0.7071
-        # # Обновление позиции робота !!!
-        # self.robot.center_x += dx
-        # self.robot.center_y += dy
-
-        # self.robot.is_accelerating = self.shift_pressed
 
     def on_key_press(self, key, modifiers):
-        # # Движение
-        # if key in (arcade.key.UP, arcade.key.W):
-        #     self.up_pressed = True
-        # elif key in (arcade.key.DOWN, arcade.key.S):
-        #     self.down_pressed = True
-        # elif key in (arcade.key.LEFT, arcade.key.A):
-        #     self.left_pressed = True
-        # elif key in (arcade.key.RIGHT, arcade.key.D):
-        #     self.right_pressed = True
-        #
-
         if key == arcade.key.UP:
             self.robot.change_y = 1
         elif key == arcade.key.DOWN:
@@ -100,15 +68,6 @@ class GameWindow(arcade.Window):
             self.robot.is_boosting = True
 
     def on_key_release(self, key, modifiers):
-        # if key in (arcade.key.UP, arcade.key.W):
-        #     self.up_pressed = False
-        # elif key in (arcade.key.DOWN, arcade.key.S):
-        #     self.down_pressed = False
-        # elif key in (arcade.key.LEFT, arcade.key.A):
-        #     self.left_pressed = False
-        # elif key in (arcade.key.RIGHT, arcade.key.D):
-        #     self.right_pressed = False
-
         if key == arcade.key.UP or key == arcade.key.DOWN:
             self.robot.change_y = 0
         if key == arcade.key.LEFT or key == arcade.key.RIGHT:
