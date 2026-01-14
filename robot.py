@@ -1,7 +1,8 @@
 import arcade
 
-SCREEN_WIDTH = 1024
-SCREEN_HEIGHT = 768
+
+SCREEN_WIDTH = 600
+SCREEN_HEIGHT = 390
 
 
 class Robot(arcade.Sprite):

@@ -1,5 +1,6 @@
 import arcade
 from robot import Robot
+from Asteroid import Asteroid
 
 # Константы
 
@@ -24,11 +25,16 @@ class GameWindow(arcade.Window):
         self.down_pressed = False
         self.left_pressed = False
         self.right_pressed = False
+        self.asteroids_list = arcade.SpriteList()
+        for _ in range(6):
+            asteroid = Asteroid()
+            self.asteroids_list.append(asteroid)
 
     def on_draw(self):
         self.clear()
         arcade.draw_texture_rect(self.texture_background,
                                  arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
+        self.asteroids_list.draw()
         self.robot_list.draw()
         self.draw_info()
 
@@ -46,6 +52,7 @@ class GameWindow(arcade.Window):
                          arcade.color.WHITE, 14)
 
     def on_update(self, delta_time):
+        self.asteroids_list.update()
         self.robot_list.update()
         current_speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
         dx, dy = 0, 0
@@ -74,8 +81,6 @@ class GameWindow(arcade.Window):
             self.robot.bottom = 0
         elif self.robot.top > SCREEN_HEIGHT:
             self.robot.top = SCREEN_HEIGHT
-
-        self.robot_list.update()
 
     def on_key_press(self, key, modifiers):
         # Движение
