@@ -1,7 +1,7 @@
 import arcade
+from robot import Robot
 
 # Константы
-from pyglet.graphics import Batch
 
 SCREEN_WIDTH = 1024
 SCREEN_HEIGHT = 768
@@ -26,7 +26,6 @@ class GameWindow(arcade.Window):
     def setup(self):
         self.robot_list = arcade.SpriteList()
         self.texture = arcade.load_texture("images/space_sky.png")
-        from robot import Robot
         self.robot = Robot()
         self.robot_list.append(self.robot)
 
