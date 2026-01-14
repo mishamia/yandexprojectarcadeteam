@@ -27,7 +27,8 @@ class GameWindow(arcade.Window):
 
     def on_draw(self):
         self.clear()
-        arcade.draw_texture_rect(self.texture_background, arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
+        arcade.draw_texture_rect(self.texture_background,
+                                 arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
         self.robot_list.draw()
         self.draw_info()
 
@@ -90,11 +91,6 @@ class GameWindow(arcade.Window):
         # Ускорение
         elif key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = True
-
-        # Пауза
-        elif key == arcade.key.P:
-            # будет пауза
-            ...
 
     def on_key_release(self, key, modifiers):
         if key in (arcade.key.UP, arcade.key.W):
