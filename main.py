@@ -1,4 +1,6 @@
 import arcade
+
+import robot
 from robot import Robot
 from Asteroid import Asteroid
 
@@ -7,10 +9,7 @@ from Asteroid import Asteroid
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
-ASTEROID_COUNT = 6
-ROBOT_SPEED = 5
-ROBOT_SPEED_BOOST = 10  # скорость при ускорении
-ROBOT_SCALE = 0.5
+ASTEROID_COUNT = 10
 
 
 class GameWindow(arcade.Window):
@@ -22,10 +21,10 @@ class GameWindow(arcade.Window):
         self.robot_list = arcade.SpriteList()
         self.robot = Robot()
         self.robot_list.append(self.robot)
-        self.up_pressed = False
-        self.down_pressed = False
-        self.left_pressed = False
-        self.right_pressed = False
+        # self.up_pressed = False
+        # self.down_pressed = False
+        # self.left_pressed = False
+        # self.right_pressed = False
         self.asteroids_list = arcade.SpriteList()
         for _ in range(ASTEROID_COUNT):
             asteroid = Asteroid()
@@ -40,7 +39,6 @@ class GameWindow(arcade.Window):
         self.draw_info()
 
     def draw_info(self):
-        speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
         arcade.draw_text("Энергия", 10, SCREEN_HEIGHT - 30,
                          arcade.color.WHITE, 14)
         arcade.draw_lrbt_rectangle_filled(10, 2 * self.robot.energy + 10, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40,
@@ -60,59 +58,62 @@ class GameWindow(arcade.Window):
                 # self.robot.health -= 1 if self.robot.health > 0 else 0
 
         self.robot_list.update()
-        current_speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
-        dx, dy = 0, 0
-        if self.up_pressed and not self.down_pressed:
-            dy = current_speed
-        elif self.down_pressed and not self.up_pressed:
-            dy = -current_speed
-        if self.left_pressed and not self.right_pressed:
-            dx = -current_speed
-        elif self.right_pressed and not self.left_pressed:
-            dx = current_speed
-        if dx != 0 and dy != 0:
-            dx *= 0.7071  # 1/√2
-            dy *= 0.7071
-        # Обновление позиции робота !!!
-        self.robot.center_x += dx
-        self.robot.center_y += dy
+        # dx, dy = 0, 0
+        # if self.up_pressed and not self.down_pressed:
+        #     dy = current_speed
+        # elif self.down_pressed and not self.up_pressed:
+        #     dy = -current_speed
+        # if self.left_pressed and not self.right_pressed:
+        #     dx = -current_speed
+        # elif self.right_pressed and not self.left_pressed:
+        #     dx = current_speed
+        # if dx != 0 and dy != 0:
+        #     dx *= 0.7071  # 1/√2
+        #     dy *= 0.7071
+        # # Обновление позиции робота !!!
+        # self.robot.center_x += dx
+        # self.robot.center_y += dy
 
         # self.robot.is_accelerating = self.shift_pressed
-        if self.robot.left < 0:
-            self.robot.left = 0
-        elif self.robot.right > SCREEN_WIDTH:
-            self.robot.right = SCREEN_WIDTH
-
-        if self.robot.bottom < 0:
-            self.robot.bottom = 0
-        elif self.robot.top > SCREEN_HEIGHT:
-            self.robot.top = SCREEN_HEIGHT
 
     def on_key_press(self, key, modifiers):
-        # Движение
-        if key in (arcade.key.UP, arcade.key.W):
-            self.up_pressed = True
-        elif key in (arcade.key.DOWN, arcade.key.S):
-            self.down_pressed = True
-        elif key in (arcade.key.LEFT, arcade.key.A):
-            self.left_pressed = True
-        elif key in (arcade.key.RIGHT, arcade.key.D):
-            self.right_pressed = True
+        # # Движение
+        # if key in (arcade.key.UP, arcade.key.W):
+        #     self.up_pressed = True
+        # elif key in (arcade.key.DOWN, arcade.key.S):
+        #     self.down_pressed = True
+        # elif key in (arcade.key.LEFT, arcade.key.A):
+        #     self.left_pressed = True
+        # elif key in (arcade.key.RIGHT, arcade.key.D):
+        #     self.right_pressed = True
+        #
 
-        # Ускорение
-        elif key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
+        if key == arcade.key.UP:
+            self.robot.change_y = 1
+        elif key == arcade.key.DOWN:
+            self.robot.change_y = -1
+        elif key == arcade.key.LEFT:
+            self.robot.change_x = -1
+        elif key == arcade.key.RIGHT:
+            self.robot.change_x = 1
+        if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = True
 
     def on_key_release(self, key, modifiers):
-        if key in (arcade.key.UP, arcade.key.W):
-            self.up_pressed = False
-        elif key in (arcade.key.DOWN, arcade.key.S):
-            self.down_pressed = False
-        elif key in (arcade.key.LEFT, arcade.key.A):
-            self.left_pressed = False
-        elif key in (arcade.key.RIGHT, arcade.key.D):
-            self.right_pressed = False
-        elif key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
+        # if key in (arcade.key.UP, arcade.key.W):
+        #     self.up_pressed = False
+        # elif key in (arcade.key.DOWN, arcade.key.S):
+        #     self.down_pressed = False
+        # elif key in (arcade.key.LEFT, arcade.key.A):
+        #     self.left_pressed = False
+        # elif key in (arcade.key.RIGHT, arcade.key.D):
+        #     self.right_pressed = False
+
+        if key == arcade.key.UP or key == arcade.key.DOWN:
+            self.robot.change_y = 0
+        if key == arcade.key.LEFT or key == arcade.key.RIGHT:
+            self.robot.change_x = 0
+        if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = False
 
 

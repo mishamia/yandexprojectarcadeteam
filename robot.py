@@ -3,6 +3,9 @@ import arcade
 
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
+ROBOT_SPEED = 40
+ROBOT_SPEED_BOOSTED = 80  # скорость при ускорении
+ROBOT_SCALE = 0.5
 
 
 class Robot(arcade.Sprite):
@@ -10,6 +13,7 @@ class Robot(arcade.Sprite):
         super().__init__(":resources:images/space_shooter/playerShip2_orange.png", scale=robot_scale)
         self.health = 3
         self.energy = 100
+        self.speed = ROBOT_SPEED
         self.score = 0
         self.center_x = SCREEN_WIDTH // 2
         self.center_y = SCREEN_HEIGHT // 2
@@ -22,10 +26,11 @@ class Robot(arcade.Sprite):
         # self.original_texture = None
 
     def update(self, delta_time):
-        self.center_x += self.change_x * delta_time
-        self.center_y += self.change_y * delta_time
+        self.center_x += self.change_x * self.speed * delta_time
+        self.center_y += self.change_y * self.speed * delta_time
 
         if self.is_boosting:
+            self.speed = ROBOT_SPEED_BOOSTED
             if self.energy > 0:
                 self.energy = self.energy - 0.5
                 if self.energy <= 0:
@@ -34,6 +39,7 @@ class Robot(arcade.Sprite):
             else:
                 self.is_boosting = False
         else:
+            self.speed = ROBOT_SPEED
             if self.energy < 100:
                 self.energy = self.energy + 0.1
                 #1466

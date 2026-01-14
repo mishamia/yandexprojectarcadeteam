@@ -3,18 +3,20 @@ import random
 
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
-ASTEROID_SPEED = 20
+MIN_ASTEROID_SPEED = 15
+MAX_ASTEROID_SPEED = 45
 
 
 class Asteroid(arcade.Sprite):
-    def __init__(self, scale_asteroid=0.2):
+    def __init__(self):
+        super().__init__()
         num_of_texture_asteroid = random.randint(1, 4)
-        texture = f":resources:images/space_shooter/meteorGrey_big{num_of_texture_asteroid}.png"
-        super().__init__(texture, scale=scale_asteroid)
+        self.texture = arcade.load_texture(f":resources:images/space_shooter/meteorGrey_big{num_of_texture_asteroid}.png")
+        self.scale = random.uniform(0.1, 0.3)
         self.center_x = random.randint(0, SCREEN_WIDTH)
         self.bottom = SCREEN_HEIGHT + random.randint(0, 500)
-        # /\/\/\ это чтобы астероиды целым рядом не налетали на игрока а примерно поочереди
-        self.speed = random.uniform(1, 3) * ASTEROID_SPEED
+        # /\/\/\ это чтобы астероиды целым залпом не налетали на игрока а примерно поочереди
+        self.speed = random.uniform(1, 3) * MIN_ASTEROID_SPEED
         self.change_x = random.uniform(-2, 2)  # смещение траектории по x
         self.change_y = -random.uniform(2, 5)  # скорость полета
         self.has_destroyed = False
@@ -30,7 +32,7 @@ class Asteroid(arcade.Sprite):
     def reset(self):
         self.center_x = random.randint(0, SCREEN_WIDTH)
         self.bottom = SCREEN_HEIGHT + random.randint(0, 500)
-        self.speed = random.uniform(1, 3) * ASTEROID_SPEED
-        self.change_x = random.uniform(-2, 2)
+        self.speed = random.uniform(MIN_ASTEROID_SPEED, MAX_ASTEROID_SPEED)
+        self.change_x = random.uniform(-4, 4)
         self.change_y = -random.uniform(2, 5)
         self.has_destroyed = False
