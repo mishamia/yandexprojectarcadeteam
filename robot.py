@@ -6,7 +6,7 @@ SCREEN_HEIGHT = 768
 
 class Robot(arcade.Sprite):
     def __init__(self, robot_scale=0.5):
-        super().__init__("images/robot.png", scale=robot_scale)
+        super().__init__(":resources:images/space_shooter/playerShip2_orange.png", scale=robot_scale)
         self.health = 3
         self.energy = 100
         self.score = 0
