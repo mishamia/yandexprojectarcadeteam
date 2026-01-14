@@ -1,6 +1,5 @@
 import arcade
 
-import robot
 from robot import Robot
 from Asteroid import Asteroid
 
