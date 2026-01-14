@@ -7,6 +7,7 @@ from Asteroid import Asteroid
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
+ASTEROID_COUNT = 6
 ROBOT_SPEED = 5
 ROBOT_SPEED_BOOST = 10  # скорость при ускорении
 ROBOT_SCALE = 0.5
@@ -26,7 +27,7 @@ class GameWindow(arcade.Window):
         self.left_pressed = False
         self.right_pressed = False
         self.asteroids_list = arcade.SpriteList()
-        for _ in range(6):
+        for _ in range(ASTEROID_COUNT):
             asteroid = Asteroid()
             self.asteroids_list.append(asteroid)
 
@@ -53,6 +54,11 @@ class GameWindow(arcade.Window):
 
     def on_update(self, delta_time):
         self.asteroids_list.update()
+        for asteroid in self.asteroids_list:
+            if arcade.check_for_collision(self.robot, asteroid):
+                asteroid.has_destroyed = True
+                # self.robot.health -= 1 if self.robot.health > 0 else 0
+
         self.robot_list.update()
         current_speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
         dx, dy = 0, 0
