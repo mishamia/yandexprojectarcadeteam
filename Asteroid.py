@@ -22,7 +22,7 @@ class Asteroid(arcade.Sprite):
         self.center_y += self.change_y * self.speed * delta_time
         if self.top < 0:
             self.reset()
-        elif self.top < SCREEN_HEIGHT and (self.left < 0 or self.right > SCREEN_WIDTH):
+        elif self.top < SCREEN_HEIGHT and (self.right < 0 or self.left > SCREEN_WIDTH):
             self.reset()
 
     def reset(self):
