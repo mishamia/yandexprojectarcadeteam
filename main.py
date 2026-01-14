@@ -3,8 +3,8 @@ from robot import Robot
 
 # Константы
 
-SCREEN_WIDTH = 1024
-SCREEN_HEIGHT = 768
+SCREEN_WIDTH = 600
+SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
 ROBOT_SPEED = 5
 ROBOT_SPEED_BOOST = 10  # скорость при ускорении
@@ -12,26 +12,22 @@ ROBOT_SCALE = 0.5
 
 
 class GameWindow(arcade.Window):
-    def __init__(self):
-        super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
-        self.robot_list = None
-        self.background_list = None
-        self.robot = None
-        self.background = None
+    def __init__(self, width, height, title):
+        super().__init__(width, height, title)
+        self.texture_background = arcade.load_texture("images/space_sky.png")
+
+    def setup(self):
+        self.robot_list = arcade.SpriteList()
+        self.robot = Robot()
+        self.robot_list.append(self.robot)
         self.up_pressed = False
         self.down_pressed = False
         self.left_pressed = False
         self.right_pressed = False
 
-    def setup(self):
-        self.robot_list = arcade.SpriteList()
-        self.texture = arcade.load_texture("images/space_sky.png")
-        self.robot = Robot()
-        self.robot_list.append(self.robot)
-
     def on_draw(self):
         self.clear()
-        arcade.draw_texture_rect(self.texture, arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
+        arcade.draw_texture_rect(self.texture_background, arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
         self.robot_list.draw()
         self.draw_info()
 
@@ -114,7 +110,7 @@ class GameWindow(arcade.Window):
 
 
 def main():
-    window = GameWindow()
+    window = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
     window.setup()
     arcade.run()
 

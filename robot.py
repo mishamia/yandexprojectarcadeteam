@@ -9,8 +9,8 @@ ROBOT_SCALE = 0.5
 
 
 class Robot(arcade.Sprite):
-    def __init__(self):
-        super().__init__("images/robot.png", ROBOT_SCALE)
+    def __init__(self, robot_scale=ROBOT_SCALE):
+        super().__init__("images/robot.png", scale=robot_scale)
         self.health = 3
         self.energy = 100
         self.score = 0
