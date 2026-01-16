@@ -26,6 +26,7 @@ class GameWindow(arcade.Window):
         self.down_pressed = False
         self.left_pressed = False
         self.right_pressed = False
+        self.game_state = "PLAYING"
         self.asteroids_list = arcade.SpriteList()
         for _ in range(ASTEROID_COUNT):
             asteroid = Asteroid()
@@ -51,29 +52,34 @@ class GameWindow(arcade.Window):
                          arcade.color.WHITE, 14)
 
     def on_update(self, delta_time):
-        self.asteroids_list.update()
-        for asteroid in self.asteroids_list:
-            if arcade.check_for_collision(self.robot, asteroid):
-                asteroid.has_destroyed = True
-                # self.robot.health -= 1 if self.robot.health > 0 else 0
+        if self.game_state == "PLAYING":
+            if self.robot.health <= 0:
+                self.game_state = "GAME_OVER"
 
-        self.robot_list.update()
-        current_speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
-        dx, dy = 0, 0
-        if self.up_pressed and not self.down_pressed:
-            dy = current_speed
-        elif self.down_pressed and not self.up_pressed:
-            dy = -current_speed
-        if self.left_pressed and not self.right_pressed:
-            dx = -current_speed
-        elif self.right_pressed and not self.left_pressed:
-            dx = current_speed
-        if dx != 0 and dy != 0:
-            dx *= 0.7071  # 1/√2
-            dy *= 0.7071
-        # Обновление позиции робота !!!
-        self.robot.center_x += dx
-        self.robot.center_y += dy
+            self.asteroids_list.update()
+
+            for asteroid in self.asteroids_list:
+                if arcade.check_for_collision(self.robot, asteroid):
+                    asteroid.has_destroyed = True
+                    self.robot.health -= 1 if self.robot.health > 0 else 0
+
+            self.robot_list.update()
+            current_speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
+            dx, dy = 0, 0
+            if self.up_pressed and not self.down_pressed:
+                dy = current_speed
+            elif self.down_pressed and not self.up_pressed:
+                dy = -current_speed
+            if self.left_pressed and not self.right_pressed:
+                dx = -current_speed
+            elif self.right_pressed and not self.left_pressed:
+                dx = current_speed
+            if dx != 0 and dy != 0:
+                dx *= 0.7071  # 1/√2
+                dy *= 0.7071
+            # Обновление позиции робота !!!
+            self.robot.center_x += dx
+            self.robot.center_y += dy
 
         # self.robot.is_accelerating = self.shift_pressed
         if self.robot.left < 0:
