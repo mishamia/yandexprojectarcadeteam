@@ -121,6 +121,9 @@ class GameWindow(arcade.Window):
         elif key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = False
 
+        if key == arcade.key.R:
+            self.setup()
+
     def draw_defeat(self):
         arcade.draw_lrbt_rectangle_filled(
             0,
@@ -128,7 +131,8 @@ class GameWindow(arcade.Window):
             0,
             SCREEN_HEIGHT,
             (0, 0, 0, 180))
-        arcade.draw_text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44)
+        arcade.draw_text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44, font_name="Impact")
+        arcade.draw_text("Жмите R для рестарта", 160, self.height // 2 - 50, arcade.color.WHITE, 20)
 
 
 def main():
