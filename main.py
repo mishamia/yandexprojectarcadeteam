@@ -49,9 +49,6 @@ class GameWindow(arcade.Window):
         arcade.draw_lrbt_rectangle_filled(10, self.robot.energy + 10, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40,
                                           arcade.color.GREEN)
         arcade.draw_lrbt_rectangle_outline(10, 110, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40, arcade.color.WHITE)
-        arcade.draw_text(f" X: {int(self.robot.center_x)} Y: {int(self.robot.center_y)}",
-                         SCREEN_WIDTH - 200, SCREEN_HEIGHT - 30,
-                         arcade.color.WHITE, 14)
         arcade.draw_text("❤️" * self.robot.health, SCREEN_WIDTH - 120, SCREEN_HEIGHT - 60, arcade.color.WHITE, 20)
 
     def on_update(self, delta_time):
