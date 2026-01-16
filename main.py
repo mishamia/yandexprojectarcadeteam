@@ -8,8 +8,8 @@ SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
 ASTEROID_COUNT = 6
-ROBOT_SPEED = 5
-ROBOT_SPEED_BOOST = 10  # скорость при ускорении
+ROBOT_SPEED = 1
+ROBOT_SPEED_BOOST = 2  # скорость при ускорении
 ROBOT_SCALE = 0.5
 
 
