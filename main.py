@@ -43,11 +43,9 @@ class GameWindow(arcade.Window):
         speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
         arcade.draw_text("Энергия", 10, SCREEN_HEIGHT - 30,
                          arcade.color.WHITE, 14)
-        arcade.draw_lrbt_rectangle_filled(10, 2 * self.robot.energy + 10, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40,
+        arcade.draw_lrbt_rectangle_filled(10, self.robot.energy + 10, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40,
                                           arcade.color.GREEN)
-        arcade.draw_lrbt_rectangle_outline(10, 210, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40, arcade.color.WHITE)
-        arcade.draw_text("ускорение: Shift", 10, SCREEN_HEIGHT - 90,
-                         arcade.color.WHITE, 14)
+        arcade.draw_lrbt_rectangle_outline(10, 110, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40, arcade.color.WHITE)
         arcade.draw_text(f" X: {int(self.robot.center_x)} Y: {int(self.robot.center_y)}",
                          SCREEN_WIDTH - 200, SCREEN_HEIGHT - 30,
                          arcade.color.WHITE, 14)
