@@ -39,6 +39,8 @@ class GameWindow(arcade.Window):
         self.asteroids_list.draw()
         self.robot_list.draw()
         self.draw_info()
+        if self.game_state == "GAME_OVER":
+            self.draw_defeat()
 
     def draw_info(self):
         speed = ROBOT_SPEED_BOOST if self.robot.is_boosting else ROBOT_SPEED
@@ -118,6 +120,15 @@ class GameWindow(arcade.Window):
             self.right_pressed = False
         elif key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = False
+
+    def draw_defeat(self):
+        arcade.draw_lrbt_rectangle_filled(
+            0,
+            SCREEN_WIDTH,
+            0,
+            SCREEN_HEIGHT,
+            (0, 0, 0, 180))
+        arcade.draw_text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44)
 
 
 def main():
