@@ -52,6 +52,7 @@ class GameWindow(arcade.Window):
         arcade.draw_text(f" X: {int(self.robot.center_x)} Y: {int(self.robot.center_y)}",
                          SCREEN_WIDTH - 200, SCREEN_HEIGHT - 30,
                          arcade.color.WHITE, 14)
+        arcade.draw_text("❤️" * self.robot.health, SCREEN_WIDTH - 120, SCREEN_HEIGHT - 60, arcade.color.WHITE, 20)
 
     def on_update(self, delta_time):
         if self.game_state == "PLAYING":
