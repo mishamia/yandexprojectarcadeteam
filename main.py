@@ -8,7 +8,7 @@ from Asteroid import Asteroid
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
-ASTEROID_COUNT = 10
+ASTEROID_COUNT = 15
 
 
 class GameWindow(arcade.Window):

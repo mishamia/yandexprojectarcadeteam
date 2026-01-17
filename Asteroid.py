@@ -3,7 +3,7 @@ import random
 
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
-MIN_ASTEROID_SPEED = 15
+MIN_ASTEROID_SPEED = 25
 MAX_ASTEROID_SPEED = 45
 
 
@@ -12,7 +12,7 @@ class Asteroid(arcade.Sprite):
         super().__init__()
         num_of_texture_asteroid = random.randint(1, 4)
         self.texture = arcade.load_texture(f":resources:images/space_shooter/meteorGrey_big{num_of_texture_asteroid}.png")
-        self.scale = random.uniform(0.1, 0.3)
+        self.scale = random.uniform(0.15, 0.3)
         self.center_x = random.randint(0, SCREEN_WIDTH)
         self.bottom = SCREEN_HEIGHT + random.randint(0, 500)
         # /\/\/\ это чтобы астероиды целым залпом не налетали на игрока а примерно поочереди

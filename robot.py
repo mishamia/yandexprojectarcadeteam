@@ -3,8 +3,8 @@ import arcade
 
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
-ROBOT_SPEED = 40
-ROBOT_SPEED_BOOSTED = 80  # скорость при ускорении
+ROBOT_SPEED = 60
+ROBOT_SPEED_BOOSTED = 150  # скорость при ускорении
 ROBOT_SCALE = 0.5
 
 
