@@ -24,6 +24,7 @@ class GameWindow(arcade.Window):
         for _ in range(ASTEROID_COUNT):
             asteroid = Asteroid()
             self.asteroids_list.append(asteroid)
+        self.game_state = "PLAYING"
 
     def on_draw(self):
         self.clear()
