@@ -9,6 +9,7 @@ SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
 ASTEROID_COUNT = 15
+TIME = 5
 
 
 class GameWindow(arcade.Window):
@@ -25,6 +26,8 @@ class GameWindow(arcade.Window):
             asteroid = Asteroid()
             self.asteroids_list.append(asteroid)
         self.game_state = "PLAYING"
+        self.score = 0
+        self.total_time = TIME
 
     def on_draw(self):
         self.clear()
@@ -35,6 +38,8 @@ class GameWindow(arcade.Window):
         self.draw_info()
         if self.game_state == "GAME_OVER":
             self.draw_defeat()
+        if self.game_state == "END":
+            self.draw_end()
 
     def draw_info(self):
         arcade.draw_text("Энергия", 10, SCREEN_HEIGHT - 30,
@@ -43,6 +48,10 @@ class GameWindow(arcade.Window):
                                           arcade.color.GREEN)
         arcade.draw_lrbt_rectangle_outline(10, 110, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40, arcade.color.WHITE)
         arcade.draw_text("❤️" * self.robot.health, SCREEN_WIDTH - 120, SCREEN_HEIGHT - 60, arcade.color.WHITE, 20)
+        arcade.draw_text(f"Счёт: {self.score}", SCREEN_WIDTH - 90, 20, arcade.color.WHITE, 20)
+        minutes = int(self.total_time) // 60
+        seconds = int(self.total_time) % 60
+        arcade.draw_text(f"{minutes:02d}:{seconds:02d}", SCREEN_WIDTH / 2 - 30, SCREEN_HEIGHT - 60, arcade.color.WHITE, 28)
 
     def on_update(self, delta_time):
         if self.game_state == "PLAYING":
@@ -51,6 +60,11 @@ class GameWindow(arcade.Window):
 
             self.asteroids_list.update()
             self.robot_list.update()
+            if self.total_time > 0:
+                self.total_time -= delta_time
+            else:
+                self.total_time = 0
+                self.game_state = "END"
 
             for asteroid in self.asteroids_list:
                 if arcade.check_for_collision(self.robot, asteroid):
@@ -90,6 +104,17 @@ class GameWindow(arcade.Window):
             (0, 0, 0, 180))
         arcade.draw_text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44, font_name="Impact")
         arcade.draw_text("Жмите R для рестарта", 160, self.height // 2 - 50, arcade.color.WHITE, 20)
+
+    def draw_end(self):
+        arcade.draw_lrbt_rectangle_filled(
+            0,
+            SCREEN_WIDTH,
+            0,
+            SCREEN_HEIGHT,
+            (0, 0, 0, 180))
+        arcade.draw_text("ВРЕМЯ ВЫШЛО", 190, self.height // 2 + 100, arcade.color.WHITE, 30, font_name="Impact")
+        arcade.draw_text(f"Счёт: {self.score}", 255, self.height // 2 + 60, arcade.color.WHITE, 20)
+        arcade.draw_text("Жмите R для рестарта", 190, self.height // 2 - 130, arcade.color.WHITE, 20)
 
 
 def main():
