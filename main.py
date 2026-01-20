@@ -32,27 +32,30 @@ class GameWindow(arcade.Window):
         self.asteroids_list.draw()
         self.robot_list.draw()
         self.draw_info()
+        if self.game_state == "GAME_OVER":
+            self.draw_defeat()
 
     def draw_info(self):
         arcade.draw_text("Энергия", 10, SCREEN_HEIGHT - 30,
                          arcade.color.WHITE, 14)
-        arcade.draw_lrbt_rectangle_filled(10, 2 * self.robot.energy + 10, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40,
+        arcade.draw_lrbt_rectangle_filled(10, self.robot.energy + 10, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40,
                                           arcade.color.GREEN)
-        arcade.draw_lrbt_rectangle_outline(10, 210, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40, arcade.color.WHITE)
-        arcade.draw_text("ускорение: Shift", 10, SCREEN_HEIGHT - 90,
-                         arcade.color.WHITE, 14)
-        arcade.draw_text(f" X: {int(self.robot.center_x)} Y: {int(self.robot.center_y)}",
-                         SCREEN_WIDTH - 200, SCREEN_HEIGHT - 30,
-                         arcade.color.WHITE, 14)
+        arcade.draw_lrbt_rectangle_outline(10, 110, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40, arcade.color.WHITE)
+        arcade.draw_text("❤️" * self.robot.health, SCREEN_WIDTH - 120, SCREEN_HEIGHT - 60, arcade.color.WHITE, 20)
 
     def on_update(self, delta_time):
-        self.asteroids_list.update()
-        for asteroid in self.asteroids_list:
-            if arcade.check_for_collision(self.robot, asteroid):
-                asteroid.has_destroyed = True
-                # self.robot.health -= 1 if self.robot.health > 0 else 0
+        if self.game_state == "PLAYING":
+            if self.robot.health <= 0:
+                self.game_state = "GAME_OVER"
 
-        self.robot_list.update()
+            self.asteroids_list.update()
+            self.robot_list.update()
+
+            for asteroid in self.asteroids_list:
+                if arcade.check_for_collision(self.robot, asteroid):
+                    asteroid.has_destroyed = True
+                    self.robot.health -= 1 if self.robot.health > 0 else 0
+
 
     def on_key_press(self, key, modifiers):
         if key == arcade.key.UP:
@@ -73,6 +76,19 @@ class GameWindow(arcade.Window):
             self.robot.change_x = 0
         if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = False
+
+        if key == arcade.key.R:
+            self.setup()
+
+    def draw_defeat(self):
+        arcade.draw_lrbt_rectangle_filled(
+            0,
+            SCREEN_WIDTH,
+            0,
+            SCREEN_HEIGHT,
+            (0, 0, 0, 180))
+        arcade.draw_text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44, font_name="Impact")
+        arcade.draw_text("Жмите R для рестарта", 160, self.height // 2 - 50, arcade.color.WHITE, 20)
 
 
 def main():
