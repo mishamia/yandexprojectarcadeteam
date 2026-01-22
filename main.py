@@ -63,6 +63,9 @@ class GameWindow(arcade.Window):
                 # self.robot.health -= 1 if self.robot.health > 0 else 0
 
         self.debris_list.update()
+        for debris in self.debris_list:
+            if not debris.has_collected and arcade.check_for_collision(self.robot, debris):
+                debris.has_collected = True
         self.robot_list.update()
 
     def on_key_press(self, key, modifiers):
