@@ -1,5 +1,6 @@
 import arcade
 
+from Debris import Debris
 from robot import Robot
 from Asteroid import Asteroid
 
@@ -9,6 +10,7 @@ SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
 ASTEROID_COUNT = 15
+DEBRIS_COUNT = 5
 
 
 class GameWindow(arcade.Window):
@@ -20,16 +22,24 @@ class GameWindow(arcade.Window):
         self.robot_list = arcade.SpriteList()
         self.robot = Robot()
         self.robot_list.append(self.robot)
+
         self.asteroids_list = arcade.SpriteList()
         for _ in range(ASTEROID_COUNT):
             asteroid = Asteroid()
             self.asteroids_list.append(asteroid)
+
+        self.debris_list = arcade.SpriteList()
+        for _ in range(DEBRIS_COUNT):
+            debris = Debris()
+            self.debris_list.append(debris)
+
 
     def on_draw(self):
         self.clear()
         arcade.draw_texture_rect(self.texture_background,
                                  arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
         self.asteroids_list.draw()
+        self.debris_list.draw()
         self.robot_list.draw()
         self.draw_info()
 
@@ -52,6 +62,7 @@ class GameWindow(arcade.Window):
                 asteroid.has_destroyed = True
                 # self.robot.health -= 1 if self.robot.health > 0 else 0
 
+        self.debris_list.update()
         self.robot_list.update()
 
     def on_key_press(self, key, modifiers):
