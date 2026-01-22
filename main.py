@@ -9,7 +9,7 @@ SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 390
 SCREEN_TITLE = "Космический мусорщик"
 ASTEROID_COUNT = 15
-TIME = 5
+TIME = 60
 
 
 class GameWindow(arcade.Window):
