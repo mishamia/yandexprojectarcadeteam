@@ -19,11 +19,14 @@ class Asteroid(arcade.Sprite):
         self.speed = random.uniform(1, 3) * MIN_ASTEROID_SPEED
         self.change_x = random.uniform(-2, 2)  # смещение траектории по x
         self.change_y = -random.uniform(2, 5)  # скорость полета
+        self.direction_rotate = random.choice((-1, 1))
+        self.rotation_speed = random.uniform(0.1, 0.75) * self.direction_rotate
         self.has_destroyed = False
 
     def update(self, delta_time):
         self.center_x += self.change_x * self.speed * delta_time
         self.center_y += self.change_y * self.speed * delta_time
+        self.angle += self.rotation_speed
         if self.top < 0:
             self.reset()
         elif (self.top < SCREEN_HEIGHT and (self.right < 0 or self.left > SCREEN_WIDTH)) or self.has_destroyed:
@@ -35,4 +38,6 @@ class Asteroid(arcade.Sprite):
         self.speed = random.uniform(MIN_ASTEROID_SPEED, MAX_ASTEROID_SPEED)
         self.change_x = random.uniform(-4, 4)
         self.change_y = -random.uniform(2, 5)
+        self.direction_rotate = random.choice((-1, 1))
+        self.rotation_speed = random.uniform(0.1, 0.75) * self.direction_rotate
         self.has_destroyed = False
