@@ -1,4 +1,5 @@
 import arcade
+from pyglet.graphics import Batch
 
 from Debris import Debris
 from robot import Robot
@@ -36,6 +37,7 @@ class GameWindow(arcade.Window):
             debris = Debris()
             self.debris_list.append(debris)
 
+        self.batch = Batch()
 
     def on_draw(self):
         self.clear()
@@ -51,16 +53,21 @@ class GameWindow(arcade.Window):
             self.draw_end()
 
     def draw_info(self):
-        arcade.draw_text("Энергия", 10, SCREEN_HEIGHT - 30,
-                         arcade.color.WHITE, 14)
-        arcade.draw_lrbt_rectangle_filled(10, self.robot.energy + 10, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40,
+        energy_text = arcade.Text("Энергия", 10, self.height - 30,
+                                  arcade.color.WHITE, 14, batch=self.batch)
+        arcade.draw_lrbt_rectangle_filled(10, self.robot.energy + 10, self.height - 60, self.height - 40,
                                           arcade.color.GREEN)
-        arcade.draw_lrbt_rectangle_outline(10, 110, SCREEN_HEIGHT - 60, SCREEN_HEIGHT - 40, arcade.color.WHITE)
-        arcade.draw_text("❤️" * self.robot.health, SCREEN_WIDTH - 120, SCREEN_HEIGHT - 60, arcade.color.WHITE, 20)
-        arcade.draw_text(f"Счёт: {self.score}", SCREEN_WIDTH - 90, 20, arcade.color.WHITE, 20)
+        arcade.draw_lrbt_rectangle_outline(10, 110, self.height - 60, self.height - 40, arcade.color.WHITE)
+
+        health_text = arcade.Text("a" * self.robot.health, self.width - 120, self.height - 60, arcade.color.WHITE, 20,
+                                  batch=self.batch)
+        score_text = arcade.Text(f"Счёт: {self.score}", self.width - 90, 20, arcade.color.WHITE, 20, batch=self.batch)
+
         minutes = int(self.total_time) // 60
         seconds = int(self.total_time) % 60
-        arcade.draw_text(f"{minutes:02d}:{seconds:02d}", SCREEN_WIDTH / 2 - 30, SCREEN_HEIGHT - 60, arcade.color.WHITE, 28)
+        time_text = arcade.Text(f"{minutes:02d}:{seconds:02d}", self.width / 2 - 30, self.height - 60,
+                                arcade.color.WHITE, 28, batch=self.batch)
+        self.batch.draw()
 
     def on_update(self, delta_time):
         if self.game_state == "PLAYING":
@@ -112,23 +119,30 @@ class GameWindow(arcade.Window):
     def draw_defeat(self):
         arcade.draw_lrbt_rectangle_filled(
             0,
-            SCREEN_WIDTH,
+            self.width,
             0,
-            SCREEN_HEIGHT,
+            self.height,
             (0, 0, 0, 180))
-        arcade.draw_text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44, font_name="Impact")
-        arcade.draw_text("Жмите R для рестарта", 160, self.height // 2 - 50, arcade.color.WHITE, 20)
+        defeat_text = arcade.Text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44, font_name="Impact",
+                                  batch=self.batch)
+        restart_text = arcade.Text("Жмите R для рестарта", 160, self.height // 2 - 50, arcade.color.WHITE, 20,
+                                   batch=self.batch)
+        self.batch.draw()
 
     def draw_end(self):
         arcade.draw_lrbt_rectangle_filled(
             0,
-            SCREEN_WIDTH,
+            self.width,
             0,
-            SCREEN_HEIGHT,
+            self.height,
             (0, 0, 0, 180))
-        arcade.draw_text("ВРЕМЯ ВЫШЛО", 190, self.height // 2 + 100, arcade.color.WHITE, 30, font_name="Impact")
-        arcade.draw_text(f"Счёт: {self.score}", 255, self.height // 2 + 60, arcade.color.WHITE, 20)
-        arcade.draw_text("Жмите R для рестарта", 190, self.height // 2 - 130, arcade.color.WHITE, 20)
+        time_out_text = arcade.Text("ВРЕМЯ ВЫШЛО", 190, self.height // 2 + 100, arcade.color.WHITE, 30,
+                                    font_name="Impact", batch=self.batch)
+        score_endgame_text = arcade.Text(f"Счёт: {self.score}", 255, self.height // 2 + 60, arcade.color.WHITE, 20,
+                                         batch=self.batch)
+        restart_text = arcade.Text("Жмите R для рестарта", 190, self.height // 2 - 130, arcade.color.WHITE, 20,
+                                   batch=self.batch)
+        self.batch.draw()
 
 
 def main():
