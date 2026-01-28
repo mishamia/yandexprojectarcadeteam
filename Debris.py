@@ -27,7 +27,7 @@ class Debris(arcade.Sprite):
         super().__init__()
         self.texture = arcade.load_texture("images/debris1.png")
         self.type = random.randint(0, 2)
-        self.scale = [0.01, 0.015, 0.025][self.type]
+        self.scale = [0.02, 0.03, 0.04][self.type]
         self.score_for_collect = [10, 25, 50][self.type]
         set_position(self)
         self.direction_rotate = random.choice((-1, 1))
