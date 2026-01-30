@@ -143,13 +143,3 @@ class GameWindow(arcade.Window):
         restart_text = arcade.Text("Жмите R для рестарта", 190, self.height // 2 - 130, arcade.color.WHITE, 20,
                                    batch=self.batch)
         self.batch.draw()
-
-
-def main():
-    window = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
-    window.setup()
-    arcade.run()
-
-
-if __name__ == "__main__":
-    main()
