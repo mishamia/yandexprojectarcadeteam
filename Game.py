@@ -7,6 +7,10 @@ from Asteroid import Asteroid
 
 # Константы
 
+TILE_SCALING = 2
+DEAD_ZONE_W = int(600 * 0.35)
+DEAD_ZONE_H = int(600 * 0.45)
+CAMERA_LERP = 1.0
 ASTEROID_COUNT = 15
 TIME = 60
 DEBRIS_COUNT = 5
@@ -15,61 +19,132 @@ DEBRIS_COUNT = 5
 class GameView(arcade.View):
     def __init__(self):
         super().__init__()
-        self.texture_background = arcade.load_texture("images/space_sky.png")
+        self.texture_background = arcade.load_texture("images/backgrounds/stars.png")
 
     def setup(self):
+        self.world_camera = arcade.camera.Camera2D()
+        self.gui_camera = arcade.camera.Camera2D()
+
         self.robot_list = arcade.SpriteList()
         self.robot = Robot()
         self.robot_list.append(self.robot)
+
+        self.tile_map = arcade.load_tilemap("tile_map/spaceshooter2_tile_map.tmx", scaling=TILE_SCALING)
+        self.collisions_list = self.tile_map.sprite_lists['collisions']
+
+        self.world_width = int(self.tile_map.width * self.tile_map.tile_width * TILE_SCALING)
+        self.world_height = int(self.tile_map.height * self.tile_map.tile_height * TILE_SCALING)
+
+        self.physics_engine = arcade.PhysicsEngineSimple(self.robot, self.collisions_list)
+
         self.asteroids_list = arcade.SpriteList()
         for _ in range(ASTEROID_COUNT):
             asteroid = Asteroid()
             self.asteroids_list.append(asteroid)
-        self.game_state = "PLAYING"
-        self.score = 0
-        self.total_time = TIME
 
         self.debris_list = arcade.SpriteList()
         for _ in range(DEBRIS_COUNT):
             debris = Debris()
             self.debris_list.append(debris)
 
+        self.game_state = "PLAYING"
+        self.score = 0
+        self.total_time = TIME
+
         self.batch = Batch()
 
     def on_draw(self):
         self.clear()
-        arcade.draw_texture_rect(self.texture_background,
-                                 arcade.rect.XYWH(self.width // 2, self.height // 2, self.width, self.height))
+
+        self.world_camera.use()
+        arcade.draw_texture_rect(
+            self.texture_background,
+            arcade.rect.XYWH(
+                self.world_width // 2,
+                self.world_height // 2,
+                self.world_width,
+                self.world_height
+            )
+        )
         self.asteroids_list.draw()
         self.debris_list.draw()
         self.robot_list.draw()
+
+        self.gui_camera.use()
+
         self.draw_info()
-        if self.game_state == "GAME_OVER":
+
+        if self.game_state == "DEFEAT":
             self.draw_defeat()
-        if self.game_state == "END":
+        elif self.game_state == "END":
             self.draw_end()
 
     def draw_info(self):
-        energy_text = arcade.Text("Энергия", 10, self.height - 30,
-                                  arcade.color.WHITE, 14, batch=self.batch)
-        arcade.draw_lrbt_rectangle_filled(10, self.robot.energy + 10, self.height - 60, self.height - 40,
-                                          arcade.color.GREEN)
-        arcade.draw_lrbt_rectangle_outline(10, 110, self.height - 60, self.height - 40, arcade.color.WHITE)
+        energy_x = 10
+        energy_y = self.height - 60
+        energy_width = 100
+        energy_height = 20
 
-        health_text = arcade.Text("a" * self.robot.health, self.width - 120, self.height - 60, arcade.color.WHITE, 20,
-                                  batch=self.batch)
-        score_text = arcade.Text(f"Счёт: {self.score}", self.width - 90, 20, arcade.color.WHITE, 20, batch=self.batch)
+        arcade.draw_lrbt_rectangle_outline(
+            energy_x,
+            energy_x + energy_width,
+            energy_y,
+            energy_y + energy_height,
+            arcade.color.WHITE
+        )
+        filled_width = energy_width * (self.robot.energy / 100)
+        arcade.draw_lrbt_rectangle_filled(
+            energy_x,
+            energy_x + filled_width,
+            energy_y,
+            energy_y + energy_height,
+            arcade.color.GREEN
+        )
+
+        energy_text = arcade.Text(
+            "Энергия",
+            energy_x,
+            energy_y + energy_height + 5,
+            arcade.color.WHITE,
+            14,
+            batch=self.batch
+        )
+
+        health_text = arcade.Text(
+            "a" * self.robot.health,
+            self.width - 120,
+            self.height - 60,
+            arcade.color.WHITE,
+            20,
+            batch=self.batch
+        )
+
+        score_text = arcade.Text(
+            f"Счёт: {self.score}",
+            self.width - 90,
+            20,
+            arcade.color.WHITE,
+            20,
+            batch=self.batch
+        )
 
         minutes = int(self.total_time) // 60
         seconds = int(self.total_time) % 60
-        time_text = arcade.Text(f"{minutes:02d}:{seconds:02d}", self.width / 2 - 30, self.height - 60,
-                                arcade.color.WHITE, 28, batch=self.batch)
+        time_text = arcade.Text(
+            f"{minutes:02d}:{seconds:02d}",
+            self.width / 2 - 30,
+            self.height - 60,
+            arcade.color.WHITE,
+            28,
+            batch=self.batch
+        )
+
         self.batch.draw()
 
     def on_update(self, delta_time):
         if self.game_state == "PLAYING":
             if self.robot.health <= 0:
-                self.game_state = "GAME_OVER"
+                self.game_state = "DEFEAT"
 
             self.asteroids_list.update()
             self.robot_list.update()
@@ -88,9 +163,46 @@ class GameView(arcade.View):
         for debris in self.debris_list:
             if not debris.has_collected and arcade.check_for_collision(self.robot, debris):
                 debris.has_collected = True
+        self.physics_engine.update()
         self.robot_list.update()
 
+        self.world_camera.position = arcade.math.lerp_2d(
+            self.world_camera.position,
+            self.robot.position,
+            CAMERA_LERP,
+        )
+        cam_x, cam_y = self.world_camera.position
+        dz_left = cam_x - DEAD_ZONE_W // 2
+        dz_right = cam_x + DEAD_ZONE_W // 2
+        dz_bottom = cam_y - DEAD_ZONE_H // 2
+        dz_top = cam_y + DEAD_ZONE_H // 2
+
+        px, py = self.robot.center_x, self.robot.center_y
+        target_x, target_y = cam_x, cam_y
+
+        if px < dz_left:
+            target_x = px + DEAD_ZONE_W // 2
+        elif px > dz_right:
+            target_x = px - DEAD_ZONE_W // 2
+        if py < dz_bottom:
+            target_y = py + DEAD_ZONE_H // 2
+        elif py > dz_top:
+            target_y = py - DEAD_ZONE_H // 2
+
+        half_w = self.world_camera.viewport_width / 2
+        half_h = self.world_camera.viewport_height / 2
+        target_x = max(half_w, min(self.world_width - half_w, target_x))
+        target_y = max(half_h, min(self.world_height - half_h, target_y))
+
+        smooth_x = (1 - CAMERA_LERP) * cam_x + CAMERA_LERP * target_x
+        smooth_y = (1 - CAMERA_LERP) * cam_y + CAMERA_LERP * target_y
+        self.cam_target = (smooth_x, smooth_y)
+
+        self.world_camera.position = (self.cam_target[0], self.cam_target[1])
+
     def on_key_press(self, key, modifiers):
+        if self.robot.defeated:
+            return
         if key == arcade.key.UP:
             self.robot.change_y = 1
         elif key == arcade.key.DOWN:
@@ -103,15 +215,17 @@ class GameView(arcade.View):
             self.robot.is_boosting = True
 
     def on_key_release(self, key, modifiers):
+        if key == arcade.key.R:
+            self.setup()
+
+        if self.robot.defeated:
+            return
         if key == arcade.key.UP or key == arcade.key.DOWN:
             self.robot.change_y = 0
         if key == arcade.key.LEFT or key == arcade.key.RIGHT:
             self.robot.change_x = 0
         if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = False
-
-        if key == arcade.key.R:
-            self.setup()
 
     def draw_defeat(self):
         arcade.draw_lrbt_rectangle_filled(
@@ -124,6 +238,7 @@ class GameView(arcade.View):
                                   batch=self.batch)
         restart_text = arcade.Text("Жмите R для рестарта", 160, self.height // 2 - 50, arcade.color.WHITE, 20,
                                    batch=self.batch)
+        self.robot.boom()
         self.batch.draw()
 
     def draw_end(self):
@@ -139,4 +254,5 @@ class GameView(arcade.View):
                                          batch=self.batch)
         restart_text = arcade.Text("Жмите R для рестарта", 190, self.height // 2 - 130, arcade.color.WHITE, 20,
                                    batch=self.batch)
+        self.robot.freeze()
         self.batch.draw()
