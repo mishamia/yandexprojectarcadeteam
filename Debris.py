@@ -1,10 +1,10 @@
 import arcade
 import random
 
+import constants
 
-
-SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 600
+SCREEN_WIDTH = constants.SCREEN_WIDTH
+SCREEN_HEIGHT = constants.SCREEN_HEIGHT
 
 
 def set_position(self):

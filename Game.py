@@ -1,19 +1,20 @@
 import arcade
 from pyglet.graphics import Batch
 
+import constants
 from Debris import Debris
 from robot import Robot
 from Asteroid import Asteroid
 
 # Константы
 
-TILE_SCALING = 2
-DEAD_ZONE_W = int(600 * 0.35)
-DEAD_ZONE_H = int(600 * 0.45)
-CAMERA_LERP = 1.0
-ASTEROID_COUNT = 15
-TIME = 60
-DEBRIS_COUNT = 5
+TILE_SCALING = constants.TILE_SCALING
+DEAD_ZONE_W = constants.DEAD_ZONE_W
+DEAD_ZONE_H = constants.DEAD_ZONE_H
+CAMERA_LERP = constants.CAMERA_LERP
+ASTEROID_COUNT = constants.ASTEROID_COUNT
+TIME = constants.TIME
+DEBRIS_COUNT = constants.DEBRIS_COUNT
 
 
 class GameView(arcade.View):

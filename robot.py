@@ -1,13 +1,12 @@
 import arcade
 
+import constants
 
-
-
-SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 600
-ROBOT_SPEED = 60
-ROBOT_SPEED_BOOSTED = 150  # скорость при ускорении
-ROBOT_SCALE = 0.5
+SCREEN_WIDTH = constants.SCREEN_WIDTH
+SCREEN_HEIGHT = constants.SCREEN_HEIGHT
+ROBOT_SPEED = constants.ROBOT_SPEED
+ROBOT_SPEED_BOOSTED = constants.ROBOT_SPEED_BOOSTED  # скорость при ускорении
+ROBOT_SCALE = constants.ROBOT_SCALE
 
 
 class Robot(arcade.Sprite):

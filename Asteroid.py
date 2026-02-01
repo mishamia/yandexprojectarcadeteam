@@ -1,12 +1,12 @@
 import arcade
 import random
 
+import constants
 
-
-SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 600
-MIN_ASTEROID_SPEED = 75
-MAX_ASTEROID_SPEED = 100
+SCREEN_WIDTH = constants.SCREEN_WIDTH
+SCREEN_HEIGHT = constants.SCREEN_HEIGHT
+MIN_ASTEROID_SPEED = constants.MIN_ASTEROID_SPEED
+MAX_ASTEROID_SPEED = constants.MAX_ASTEROID_SPEED
 
 
 class Asteroid(arcade.Sprite):
