@@ -1,3 +1,5 @@
+from copy import copy
+
 import arcade
 from pyglet.graphics import Batch
 
@@ -164,6 +166,7 @@ class GameView(arcade.View):
         for debris in self.debris_list:
             if not debris.has_collected and arcade.check_for_collision(self.robot, debris):
                 debris.has_collected = True
+                self.robot.debris_caring = debris
         self.physics_engine.update()
         self.robot_list.update()
 

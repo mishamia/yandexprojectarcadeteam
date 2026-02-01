@@ -20,6 +20,7 @@ class Robot(arcade.Sprite):
         self.center_y = SCREEN_HEIGHT // 2
         self.change_x = 0
         self.change_y = 0
+        self.debris_caring = None
         self.is_boosting = False
         self.defeated = False
 
@@ -30,6 +31,10 @@ class Robot(arcade.Sprite):
     def update(self, delta_time):
         self.center_x += self.change_x * self.speed * delta_time
         self.center_y += self.change_y * self.speed * delta_time
+
+        if self.debris_caring is not None:
+            self.debris_caring.center_x = self.center_x
+            self.debris_caring.center_y = self.center_y + 50
 
         if self.is_boosting:
             self.speed = ROBOT_SPEED_BOOSTED

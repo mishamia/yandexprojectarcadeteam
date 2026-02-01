@@ -34,9 +34,11 @@ class Debris(arcade.Sprite):
         set_position(self)
         self.direction_rotate = random.choice((-1, 1))
         self.rotation_speed = random.uniform(0.1, 0.5) * self.direction_rotate
+        self.change_x = 0
+        self.change_y = 0
         self.has_collected = False
 
     def update(self, delta_time):
         self.angle += self.rotation_speed
-        if self.has_collected:
-            self.alpha = 0
+        # if self.has_collected:
+        #     self.alpha = 0
