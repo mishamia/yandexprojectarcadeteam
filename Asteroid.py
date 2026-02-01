@@ -1,10 +1,12 @@
 import arcade
 import random
 
+
+
 SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 390
-MIN_ASTEROID_SPEED = 25
-MAX_ASTEROID_SPEED = 45
+SCREEN_HEIGHT = 600
+MIN_ASTEROID_SPEED = 75
+MAX_ASTEROID_SPEED = 100
 
 
 class Asteroid(arcade.Sprite):
@@ -16,7 +18,7 @@ class Asteroid(arcade.Sprite):
         self.center_x = random.randint(0, SCREEN_WIDTH)
         self.bottom = SCREEN_HEIGHT + random.randint(0, 500)
         # /\/\/\ это чтобы астероиды целым залпом не налетали на игрока а примерно поочереди
-        self.speed = random.uniform(1, 3) * MIN_ASTEROID_SPEED
+        self.speed = random.uniform(MIN_ASTEROID_SPEED, MAX_ASTEROID_SPEED)
         self.change_x = random.uniform(-2, 2)  # смещение траектории по x
         self.change_y = -random.uniform(2, 5)  # скорость полета
         self.direction_rotate = random.choice((-1, 1))

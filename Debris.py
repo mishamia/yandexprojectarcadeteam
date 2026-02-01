@@ -1,8 +1,10 @@
 import arcade
 import random
 
+
+
 SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 390
+SCREEN_HEIGHT = 600
 
 
 def set_position(self):
@@ -25,7 +27,7 @@ def set_position(self):
 class Debris(arcade.Sprite):
     def __init__(self):
         super().__init__()
-        self.texture = arcade.load_texture("images/debris1.png")
+        self.texture = arcade.load_texture("images/sprites/debris1.png")
         self.type = random.randint(0, 2)
         self.scale = [0.02, 0.03, 0.04][self.type]
         self.score_for_collect = [10, 25, 50][self.type]

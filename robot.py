@@ -1,8 +1,10 @@
 import arcade
 
 
+
+
 SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 390
+SCREEN_HEIGHT = 600
 ROBOT_SPEED = 60
 ROBOT_SPEED_BOOSTED = 150  # скорость при ускорении
 ROBOT_SCALE = 0.5
@@ -20,6 +22,7 @@ class Robot(arcade.Sprite):
         self.change_x = 0
         self.change_y = 0
         self.is_boosting = False
+        self.defeated = False
 
         #
         # self.is_accelerating = False
@@ -44,21 +47,15 @@ class Robot(arcade.Sprite):
                 self.energy = self.energy + 0.1
                 #1466
 
-        if self.left < 0:
-            self.left = 0
-        elif self.right > SCREEN_WIDTH:
-            self.right = SCREEN_WIDTH
-        if self.bottom < 0:
-            self.bottom = 0
-        elif self.top > SCREEN_HEIGHT:
-            self.top = SCREEN_HEIGHT
+    def freeze(self):
+        self.speed = 0
+        self.change_x = 0
+        self.change_y = 0
+        self.defeated = True
 
-        # if self.is_accelerating and self.boost_texture:
-        #     pass
-
-    def reset(self):
-        self.health = 3
-        self.energy = 100
+    def boom(self):
+        self.freeze()
+        self.health = 0
+        self.energy = 0
         self.score = 0
-        self.center_x = 0
-        self.center_y = 0
+        self.texture = arcade.load_texture("images/effects/epic_explosion.png")
