@@ -7,17 +7,14 @@ from Asteroid import Asteroid
 
 # Константы
 
-SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 390
-SCREEN_TITLE = "Космический мусорщик"
 ASTEROID_COUNT = 15
 TIME = 60
 DEBRIS_COUNT = 5
 
 
-class GameWindow(arcade.Window):
-    def __init__(self, width, height, title):
-        super().__init__(width, height, title)
+class GameView(arcade.View):
+    def __init__(self):
+        super().__init__()
         self.texture_background = arcade.load_texture("images/space_sky.png")
 
     def setup(self):

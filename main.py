@@ -1,10 +1,19 @@
 import arcade
 
-from Game import GameWindow, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE
+from Game import GameView
+
+# Константы
+
+SCREEN_WIDTH = 600
+SCREEN_HEIGHT = 390
+SCREEN_TITLE = "Космический мусорщик"
+
 
 def main():
-    window = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
-    window.setup()
+    window = arcade.Window(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
+    game_view = GameView()
+    game_view.setup()
+    window.show_view(game_view)
     arcade.run()
 
 
