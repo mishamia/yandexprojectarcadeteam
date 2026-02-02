@@ -22,6 +22,7 @@ class Robot(arcade.Sprite):
         self.change_y = 0
         self.angle = 0
         self.debris_caring = None
+        self.space_hold_start = None
         self.is_boosting = False
         self.defeated = False
 

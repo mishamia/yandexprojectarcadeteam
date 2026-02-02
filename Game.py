@@ -142,12 +142,45 @@ class GameView(arcade.View):
             batch=self.batch
         )
 
+        if self.robot.space_hold_start is not None and self.robot.debris_caring is None:
+            for debris in self.debris_list:
+                if arcade.check_for_collision(self.robot, debris):
+                    hold_duration = self.robot.space_hold_start - self.total_time
+                    progress = min(hold_duration / debris.collect_time, 1.0)
+
+                    bar_x = self.width // 2 - 100
+                    bar_y = 40
+                    bar_width = 200
+                    bar_height = 10
+                    bar_right = bar_x + bar_width * progress
+
+                    arcade.draw_lrbt_rectangle_outline(
+                        bar_x, bar_x + bar_width, bar_y, bar_y + bar_height,
+                        arcade.color.WHITE
+                    )
+                    arcade.draw_lrbt_rectangle_filled(
+                        bar_x, bar_right, bar_y, bar_y + bar_height,
+                        arcade.color.YELLOW
+                    )
+                    break
+
         self.batch.draw()
 
     def on_update(self, delta_time):
         if self.game_state == "PLAYING":
             if self.robot.health <= 0:
                 self.game_state = "DEFEAT"
+
+            if self.robot.space_hold_start is not None:
+                for debris in self.debris_list:
+                    if arcade.check_for_collision(self.robot, debris):
+                        hold_duration = self.robot.space_hold_start - self.total_time
+                        print(hold_duration)
+                        if hold_duration >= debris.collect_time:
+                            self.robot.debris_caring = debris
+                            debris.has_collected = True
+                            self.robot.space_hold_start = None
+                        break
 
             self.asteroids_list.update()
             self.robot_list.update()
@@ -163,10 +196,6 @@ class GameView(arcade.View):
                     self.robot.health -= 1 if self.robot.health > 0 else 0
 
         self.debris_list.update()
-        for debris in self.debris_list:
-            if not self.robot.debris_caring and arcade.check_for_collision(self.robot, debris):
-                debris.has_collected = True
-                self.robot.debris_caring = debris
         self.physics_engine.update()
         self.robot_list.update()
 
@@ -217,7 +246,12 @@ class GameView(arcade.View):
             self.robot.change_x = 1
         if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = True
-        if key == arcade.key.Q and self.robot.debris_caring:
+        if key == arcade.key.SPACE and self.robot.debris_caring is None:
+            for debris in self.debris_list:
+                if arcade.check_for_collision(self.robot, debris):
+                    self.robot.space_hold_start = self.total_time
+                    break
+        if key == arcade.key.Q:
             self.robot.debris_caring = None
 
     def on_key_release(self, key, modifiers):
@@ -232,6 +266,8 @@ class GameView(arcade.View):
             self.robot.change_x = 0
         if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = False
+        if key == arcade.key.SPACE:
+            self.robot.space_hold_start = None
 
     def draw_defeat(self):
         arcade.draw_lrbt_rectangle_filled(
