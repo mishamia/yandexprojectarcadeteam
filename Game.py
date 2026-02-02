@@ -164,7 +164,7 @@ class GameView(arcade.View):
 
         self.debris_list.update()
         for debris in self.debris_list:
-            if not debris.has_collected and arcade.check_for_collision(self.robot, debris):
+            if not self.robot.debris_caring and arcade.check_for_collision(self.robot, debris):
                 debris.has_collected = True
                 self.robot.debris_caring = debris
         self.physics_engine.update()
@@ -217,6 +217,8 @@ class GameView(arcade.View):
             self.robot.change_x = 1
         if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
             self.robot.is_boosting = True
+        if key == arcade.key.Q and self.robot.debris_caring:
+            self.robot.debris_caring = None
 
     def on_key_release(self, key, modifiers):
         if key == arcade.key.R:
