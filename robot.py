@@ -1,5 +1,5 @@
 import arcade
-
+import math  # для вычисления угла
 import constants
 
 SCREEN_WIDTH = constants.SCREEN_WIDTH
@@ -20,17 +20,19 @@ class Robot(arcade.Sprite):
         self.center_y = SCREEN_HEIGHT // 2
         self.change_x = 0
         self.change_y = 0
+        self.angle = 0
         self.debris_caring = None
         self.is_boosting = False
         self.defeated = False
 
-        #
-        # self.is_accelerating = False
-        # self.original_texture = None
-
     def update(self, delta_time):
         self.center_x += self.change_x * self.speed * delta_time
         self.center_y += self.change_y * self.speed * delta_time
+
+        if self.change_x != 0 or self.change_y != 0:
+            angle_radians = math.atan2(self.change_x, self.change_y)
+            angle_degrees = math.degrees(angle_radians)
+            self.angle = angle_degrees
 
         if self.debris_caring is not None:
             self.debris_caring.center_x = self.center_x
