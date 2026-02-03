@@ -259,7 +259,7 @@ class GameView(arcade.View):
             self.window.show_view(pause_view)
 
     def on_key_release(self, key, modifiers):
-        if key == arcade.key.R:
+        if key == arcade.key.R and not self.game_state == "PLAYING":
             self.setup()
 
         if self.robot.defeated:
