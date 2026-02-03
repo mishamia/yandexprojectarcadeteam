@@ -41,6 +41,6 @@ class Debris(arcade.Sprite):
 
 
     def update(self, delta_time):
+        if self.has_collected:
+            return
         self.angle += self.rotation_speed
-        # if self.has_collected:
-        #     self.alpha = 0

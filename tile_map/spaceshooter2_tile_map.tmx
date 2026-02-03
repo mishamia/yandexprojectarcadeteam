@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="13" height="13" tilewidth="70" tileheight="70" infinite="0" nextlayerid="2" nextobjectid="1">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="13" height="13" tilewidth="70" tileheight="70" infinite="0" nextlayerid="5" nextobjectid="1">
  <tileset firstgid="1" source="../tile_pack/spaceshooter_tiles.tsx"/>
  <layer id="1" name="collisions" width="13" height="13">
   <data encoding="base64" compression="zstd">
    KLUv/WCkAfUAAGhyAABgcgAAoABkAADABQDNEREluKqCgAFYL5uOCw==
+  </data>
+ </layer>
+ <layer id="3" name="recycling_bucket" width="13" height="13">
+  <data encoding="base64" compression="zstd">
+   KLUv/WCkAXUAACAAGAEAAgAKpAODyl0B
+  </data>
+ </layer>
+ <layer id="4" name="recycling_base" width="13" height="13">
+  <data encoding="base64" compression="zstd">
+   KLUv/WCkAaUAAGgATgEAoAAAAAAAAAAAAQCUqJwQ
   </data>
  </layer>
 </map>

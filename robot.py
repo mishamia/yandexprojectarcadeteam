@@ -1,11 +1,11 @@
 import arcade
-import math  # для вычисления угла
+import math
 import constants
 
 SCREEN_WIDTH = constants.SCREEN_WIDTH
 SCREEN_HEIGHT = constants.SCREEN_HEIGHT
 ROBOT_SPEED = constants.ROBOT_SPEED
-ROBOT_SPEED_BOOSTED = constants.ROBOT_SPEED_BOOSTED  # скорость при ускорении
+ROBOT_SPEED_BOOSTED = constants.ROBOT_SPEED_BOOSTED
 ROBOT_SCALE = constants.ROBOT_SCALE
 
 
@@ -20,7 +20,7 @@ class Robot(arcade.Sprite):
         self.center_y = SCREEN_HEIGHT // 2
         self.change_x = 0
         self.change_y = 0
-        self.angle = 0
+        self.angle = -90
         self.debris_caring = None
         self.space_hold_start = None
         self.is_boosting = False
@@ -36,8 +36,12 @@ class Robot(arcade.Sprite):
             self.angle = angle_degrees
 
         if self.debris_caring is not None:
-            self.debris_caring.center_x = self.center_x
-            self.debris_caring.center_y = self.center_y + 50
+            offset = 30
+            angle_rad = math.radians(self.angle)
+            front_x = self.center_x + offset * math.sin(angle_rad)
+            front_y = self.center_y + offset * math.cos(angle_rad)
+            self.debris_caring.center_x = front_x
+            self.debris_caring.center_y = front_y
 
         if self.is_boosting:
             self.speed = ROBOT_SPEED_BOOSTED

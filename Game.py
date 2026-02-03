@@ -1,5 +1,3 @@
-from copy import copy
-
 import arcade
 from pyglet.graphics import Batch
 
@@ -31,15 +29,17 @@ class GameView(arcade.View):
 
         self.robot_list = arcade.SpriteList()
         self.robot = Robot()
+        self.robot.position = (1381.0, 172.25)
         self.robot_list.append(self.robot)
 
         self.tile_map = arcade.load_tilemap("tile_map/spaceshooter2_tile_map.tmx", scaling=TILE_SCALING)
         self.collisions_list = self.tile_map.sprite_lists['collisions']
+        self.recycling_base_list = self.tile_map.sprite_lists['recycling_base']
+        self.recycling_bucket_list = self.tile_map.sprite_lists['recycling_bucket']
 
         self.world_width = int(self.tile_map.width * self.tile_map.tile_width * TILE_SCALING)
         self.world_height = int(self.tile_map.height * self.tile_map.tile_height * TILE_SCALING)
-
-        self.physics_engine = arcade.PhysicsEngineSimple(self.robot, self.collisions_list)
+        self.physics_engine = arcade.PhysicsEngineSimple(self.robot, (self.collisions_list, self.recycling_base_list))
 
         self.asteroids_list = arcade.SpriteList()
         for _ in range(ASTEROID_COUNT):
@@ -73,6 +73,8 @@ class GameView(arcade.View):
         self.asteroids_list.draw()
         self.debris_list.draw()
         self.robot_list.draw()
+        self.recycling_base_list.draw()
+        self.recycling_bucket_list.draw()
 
         self.gui_camera.use()
 
@@ -161,7 +163,7 @@ class GameView(arcade.View):
                     )
                     arcade.draw_lrbt_rectangle_filled(
                         bar_x, bar_right, bar_y, bar_y + bar_height,
-                        arcade.color.YELLOW
+                        arcade.color.GREEN
                     )
                     break
 
@@ -176,12 +178,14 @@ class GameView(arcade.View):
                 for debris in self.debris_list:
                     if arcade.check_for_collision(self.robot, debris):
                         hold_duration = self.robot.space_hold_start - self.total_time
-                        print(hold_duration)
                         if hold_duration >= debris.collect_time:
                             self.robot.debris_caring = debris
                             debris.has_collected = True
                             self.robot.space_hold_start = None
+                            # self.score += debris.score_for_collect
                         break
+                else:
+                    self.robot.space_hold_start = None
 
             self.asteroids_list.update()
             self.robot_list.update()
@@ -225,8 +229,10 @@ class GameView(arcade.View):
 
         half_w = self.world_camera.viewport_width / 2
         half_h = self.world_camera.viewport_height / 2
-        target_x = max(half_w, min(self.world_width - half_w, target_x))
-        target_y = max(half_h, min(self.world_height - half_h, target_y))
+        right_bound = 120
+        top_bound = 120
+        target_x = max(half_w, min(self.world_width - half_w - right_bound, target_x))
+        target_y = max(half_h, min(self.world_height - half_h - top_bound, target_y))
 
         smooth_x = (1 - CAMERA_LERP) * cam_x + CAMERA_LERP * target_x
         smooth_y = (1 - CAMERA_LERP) * cam_y + CAMERA_LERP * target_y
@@ -237,15 +243,15 @@ class GameView(arcade.View):
     def on_key_press(self, key, modifiers):
         if self.robot.defeated:
             return
-        if key == arcade.key.UP:
+        if key in (arcade.key.UP, arcade.key.W):
             self.robot.change_y = 1
-        elif key == arcade.key.DOWN:
+        elif key in (arcade.key.DOWN, arcade.key.S):
             self.robot.change_y = -1
-        elif key == arcade.key.LEFT:
+        elif key in (arcade.key.LEFT, arcade.key.A):
             self.robot.change_x = -1
-        elif key == arcade.key.RIGHT:
+        elif key in (arcade.key.RIGHT, arcade.key.D):
             self.robot.change_x = 1
-        if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
+        if key in (arcade.key.LSHIFT, arcade.key.RSHIFT):
             self.robot.is_boosting = True
         if key == arcade.key.SPACE and self.robot.debris_caring is None:
             for debris in self.debris_list:
@@ -264,11 +270,11 @@ class GameView(arcade.View):
 
         if self.robot.defeated:
             return
-        if key == arcade.key.UP or key == arcade.key.DOWN:
+        if key in (arcade.key.UP, arcade.key.DOWN):
             self.robot.change_y = 0
-        if key == arcade.key.LEFT or key == arcade.key.RIGHT:
+        if key in (arcade.key.LEFT, arcade.key.RIGHT):
             self.robot.change_x = 0
-        if key == arcade.key.LSHIFT or key == arcade.key.RSHIFT:
+        if key in (arcade.key.LSHIFT, arcade.key.RSHIFT):
             self.robot.is_boosting = False
         if key == arcade.key.SPACE:
             self.robot.space_hold_start = None
