@@ -7,6 +7,7 @@ import constants
 from Debris import Debris
 from robot import Robot
 from Asteroid import Asteroid
+from Pause import PauseView
 
 # Константы
 
@@ -253,6 +254,9 @@ class GameView(arcade.View):
                     break
         if key == arcade.key.Q:
             self.robot.debris_caring = None
+        if key == arcade.key.ESCAPE:
+            pause_view = PauseView(self)
+            self.window.show_view(pause_view)
 
     def on_key_release(self, key, modifiers):
         if key == arcade.key.R:
