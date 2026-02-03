@@ -1,0 +1,59 @@
+import arcade
+from arcade.gui import UIManager, UIFlatButton, UILabel
+
+from Game import GameView
+
+
+class MenuView(arcade.View):
+    def __init__(self):
+        super().__init__()
+        self.background_color = arcade.color.BLUE_GRAY
+
+        # Создаём менеджер GUI
+        self.manager = UIManager()
+        self.manager.enable()
+
+        label = UILabel(text="Главное Меню",
+                        font_size=20,
+                        text_color=arcade.color.WHITE,
+                        width=300,
+                        align="center")
+        label.center_x = self.window.width / 2
+        label.center_y = self.window.height / 2 + 100
+        self.manager.add(label)
+
+        # Создаём кнопку "НАЧАТЬ"
+        start_button = UIFlatButton(
+            text="НАЧАТЬ",
+            width=200,
+            height=50,
+            size_hint=(None, None)
+        )
+
+        # Центрируем кнопку по горизонтали и вертикали
+        start_button.center_x = self.window.width / 2
+        start_button.center_y = self.window.height / 2
+
+        # Привязываем обработчик нажатия
+        start_button.on_click = self.on_start_button_click
+
+        # Добавляем кнопку в менеджер
+        self.manager.add(start_button)
+
+    def on_start_button_click(self, event):
+        """Обработчик нажатия кнопки."""
+        game_view = GameView()  # Создаём игровой вид
+        game_view.setup()
+        self.window.show_view(game_view)  # Переключаемся на него
+
+    def on_draw(self):
+        self.clear()
+        self.manager.draw()
+
+    def on_show_view(self):
+        """Включаем обработку событий при показе меню."""
+        self.manager.enable()
+
+    def on_hide_view(self):
+        """Отключаем при скрытии (опционально, но рекомендуется)."""
+        self.manager.disable()
