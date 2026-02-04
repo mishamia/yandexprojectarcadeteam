@@ -42,6 +42,65 @@ class MenuView(arcade.View):
 
     def on_start_button_click(self, event):
         """Обработчик нажатия кнопки."""
+        levels_menu_view = levelsMenuView()
+        self.window.show_view(levels_menu_view)  # Переключаемся на него
+
+    def on_draw(self):
+        self.clear()
+        self.manager.draw()
+
+    def on_show_view(self):
+        """Включаем обработку событий при показе меню."""
+        self.manager.enable()
+
+    def on_hide_view(self):
+        """Отключаем при скрытии (опционально, но рекомендуется)."""
+        self.manager.disable()
+
+
+class levelsMenuView(arcade.View):
+    def __init__(self):
+        super().__init__()
+        self.background_color = arcade.color.BLUE_GRAY
+        self.manager = UIManager()
+        self.manager.enable()
+
+        first_level_button = UIFlatButton(
+            text="УРОВЕНЬ 1",
+            width=200,
+            height=50,
+            size_hint=(None, None)
+        )
+
+        first_level_button.center_x = self.window.width / 2
+        first_level_button.center_y = self.window.height / 2 + 50
+
+        first_level_button.on_click = self.first_level_start
+
+        self.manager.add(first_level_button)
+
+        second_level_button = UIFlatButton(
+            text="УРОВЕНЬ 2",
+            width=200,
+            height=50,
+            size_hint=(None, None)
+        )
+
+        second_level_button.center_x = self.window.width / 2
+        second_level_button.center_y = self.window.height / 2 - 50
+
+        second_level_button.on_click = self.second_level_start
+
+        self.manager.add(second_level_button)
+
+    def first_level_start(self, event):
+        """Обработчик нажатия кнопки."""
+        game_view = GameView()  # Создаём игровой вид
+        game_view.setup()
+        self.window.show_view(game_view)  # Переключаемся на него
+
+    def second_level_start(self, event):
+        """Обработчик нажатия кнопки."""
         game_view = GameView()  # Создаём игровой вид
         game_view.setup()
         self.window.show_view(game_view)  # Переключаемся на него
