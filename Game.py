@@ -5,12 +5,14 @@ from pyglet.graphics import Batch
 
 import constants
 from debris import Debris
+from defeat_view import DefeatView
 from robot import Robot
 from asteroid import Asteroid
 from battery import Battery
 from Pause import PauseView
 
 # Константы
+from time_out_view import TimeOutView
 
 WORLD_WIDTH = constants.WORLD_WIDTH
 WORLD_HEIGHT = constants.WORLD_HEIGHT
@@ -111,7 +113,6 @@ class GameView(arcade.View):
 
         self.batch = Batch()
 
-
     def on_draw(self):
         self.clear()
 
@@ -137,7 +138,7 @@ class GameView(arcade.View):
         self.draw_info()
 
         if self.game_state == "DEFEAT":
-            self.draw_defeat()
+            self.do_defeat()
         elif self.game_state == "END":
             self.draw_end()
 
@@ -344,32 +345,12 @@ class GameView(arcade.View):
         if key == arcade.key.SPACE:
             self.robot.space_hold_start = None
 
-    def draw_defeat(self):
-        arcade.draw_lrbt_rectangle_filled(
-            0,
-            self.width,
-            0,
-            self.height,
-            (0, 0, 0, 180))
-        defeat_text = arcade.Text("ВЫ ПРОИГРАЛИ", 110, self.height // 2, arcade.color.WHITE, 44, font_name="Impact",
-                                  batch=self.batch)
-        restart_text = arcade.Text("Жмите R для рестарта", 160, self.height // 2 - 50, arcade.color.WHITE, 20,
-                                   batch=self.batch)
+    def do_defeat(self):
         self.robot.boom()
-        self.batch.draw()
+        defeat_view1 = DefeatView(self)
+        self.window.show_view(defeat_view1)
 
     def draw_end(self):
-        arcade.draw_lrbt_rectangle_filled(
-            0,
-            self.width,
-            0,
-            self.height,
-            (0, 0, 0, 180))
-        time_out_text = arcade.Text("ВРЕМЯ ВЫШЛО", 190, self.height // 2 + 100, arcade.color.WHITE, 30,
-                                    font_name="Impact", batch=self.batch)
-        score_endgame_text = arcade.Text(f"Счёт: {self.score}", 255, self.height // 2 + 60, arcade.color.WHITE, 20,
-                                         batch=self.batch)
-        restart_text = arcade.Text("Жмите R для рестарта", 190, self.height // 2 - 130, arcade.color.WHITE, 20,
-                                   batch=self.batch)
         self.robot.freeze()
-        self.batch.draw()
+        time_out_view1 = TimeOutView(self)
+        self.window.show_view(time_out_view1)
