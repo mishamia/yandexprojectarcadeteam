@@ -87,11 +87,25 @@ class levelsMenuView(arcade.View):
         )
 
         second_level_button.center_x = self.window.width / 2
-        second_level_button.center_y = self.window.height / 2 - 50
+        second_level_button.center_y = self.window.height / 2 - 25
 
         second_level_button.on_click = self.second_level_start
 
         self.manager.add(second_level_button)
+
+        back_button = UIFlatButton(
+            text="НАЗАД",
+            width=200,
+            height=50,
+            size_hint=(None, None)
+        )
+
+        back_button.center_x = self.window.width / 2
+        back_button.center_y = self.window.height / 2 - 150
+
+        back_button.on_click = self.back
+
+        self.manager.add(back_button)
 
     def first_level_start(self, event):
         """Обработчик нажатия кнопки."""
@@ -104,6 +118,10 @@ class levelsMenuView(arcade.View):
         game_view = GameView(2)  # Создаём игровой вид
         game_view.setup()
         self.window.show_view(game_view)  # Переключаемся на него
+
+    def back(self, event):
+        menu_view = MenuView()
+        self.window.show_view(menu_view)
 
     def on_draw(self):
         self.clear()
