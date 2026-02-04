@@ -6,6 +6,7 @@ from pyglet.graphics import Batch
 import constants
 from debris import Debris
 from defeat_view import DefeatView
+from repair_kit import RepairKit
 from robot import Robot
 from asteroid import Asteroid
 from battery import Battery
@@ -54,6 +55,7 @@ class GameView(arcade.View):
         self.asteroid_count = constants.LEVELS[level]["asteroid_count"]
         self.debris_count = constants.LEVELS[level]["debris_count"]
         self.battery_count = constants.LEVELS[level]["battery_count"]
+        self.repair_kits_count = constants.LEVELS[level]["repair_kits_count"]
 
         self.texture_background = arcade.load_texture("images/backgrounds/stars.png")
 
@@ -109,11 +111,17 @@ class GameView(arcade.View):
         self.total_time = self.time
         self.defeat_timer = None
 
-        self.battery_list = arcade.SpriteList()
+        self.batterys_list = arcade.SpriteList()
         for _ in range(self.battery_count):
             battery = Battery()
-            set_position_sprite(self, sprite=battery, away_from=self.battery_list)
-            self.battery_list.append(battery)
+            set_position_sprite(self, sprite=battery, away_from=self.batterys_list)
+            self.batterys_list.append(battery)
+
+        self.repair_kits_list = arcade.SpriteList()
+        for _ in range(self.repair_kits_count):
+            repair_kit = RepairKit()
+            set_position_sprite(self, sprite=repair_kit, away_from=self.repair_kits_list)
+            self.repair_kits_list.append(repair_kit)
 
         self.batch = Batch()
 
@@ -134,7 +142,8 @@ class GameView(arcade.View):
         self.debris_list.draw()
         self.recycling_base_list.draw()
         self.robot_list.draw()
-        self.battery_list.draw()
+        self.batterys_list.draw()
+        self.repair_kits_list.draw()
         self.recycling_bucket_list.draw()
 
         self.gui_camera.use()
@@ -172,14 +181,14 @@ class GameView(arcade.View):
             batch=self.batch
         )
 
-        # health_text = arcade.Text(
-        #     "❤️" * self.robot.health,
-        #     self.width - 120,
-        #     self.height - 60,
-        #     arcade.color.WHITE,
-        #     20,
-        #     batch=self.batch
-        # )
+        health_text = arcade.Text(
+            "a" * self.robot.health,
+            self.width - 120,
+            self.height - 60,
+            arcade.color.WHITE,
+            20,
+            batch=self.batch
+        )
 
         score_text = arcade.Text(
             f"Счёт: {self.score}",
@@ -283,6 +292,20 @@ class GameView(arcade.View):
                 self.score += debris.score_for_collect
                 self.recycled_debris_list.append(debris)
                 self.debris_list.remove(debris)
+                break
+
+        for battery in self.batterys_list:
+            if (not battery.has_collected
+                    and arcade.check_for_collision(battery, self.robot)):
+                self.robot.energy = min(self.robot.energy + battery.energy_for_collect, 100)
+                self.batterys_list.remove(battery)
+                break
+
+        for repair_kit in self.repair_kits_list:
+            if (not repair_kit.has_collected
+                    and arcade.check_for_collision(repair_kit, self.robot)):
+                self.robot.health = min(self.robot.health + repair_kit.health_for_collect, 3)
+                self.repair_kits_list.remove(repair_kit)
                 break
 
         self.debris_list.update()

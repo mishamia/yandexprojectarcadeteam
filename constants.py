@@ -12,11 +12,13 @@ LEVELS = {
     1: {"time": 120,
         "asteroid_count": 10,
         "debris_count": 5,
-        "battery_count": 3},
+        "battery_count": 3,
+        "repair_kits_count": 3},
     2: {"time": 70,
         "asteroid_count": 15,
         "debris_count": 10,
-        "battery_count": 2},
+        "battery_count": 2,
+        "repair_kits_count": 2},
 }
 
 DEAD_ZONE_W = int(SCREEN_WIDTH * 0.35)
@@ -30,3 +32,6 @@ ANIMATION_OF_BOOM_SPEED = 0.1
 
 MIN_ASTEROID_SPEED = 75
 MAX_ASTEROID_SPEED = 100
+
+ENERGY_FOR_COLLECT_BATTERY = 50
+HEALTH_FOR_COLLECT_REPAIR_KIT = 1
