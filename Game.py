@@ -9,7 +9,7 @@ from defeat_view import DefeatView
 from robot import Robot
 from asteroid import Asteroid
 from battery import Battery
-from Pause import PauseView
+from pause_view import PauseView
 
 # Константы
 from time_out_view import TimeOutView
