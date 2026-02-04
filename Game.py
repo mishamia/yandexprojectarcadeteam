@@ -4,9 +4,9 @@ import arcade
 from pyglet.graphics import Batch
 
 import constants
-from Debris import Debris
+from debris import Debris
 from robot import Robot
-from Asteroid import Asteroid
+from asteroid import Asteroid
 from battery import Battery
 from Pause import PauseView
 
