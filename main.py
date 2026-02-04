@@ -1,7 +1,7 @@
 import arcade
 
 import constants
-from Menu import MenuView
+from Menus import MenuView
 
 # Константы
 

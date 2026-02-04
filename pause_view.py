@@ -1,7 +1,6 @@
 import arcade
 from arcade.gui import UIManager, UILabel, UIFlatButton
 
-
 class PauseView(arcade.View):
     def __init__(self, game_view):
         super().__init__()
@@ -37,9 +36,27 @@ class PauseView(arcade.View):
         # Добавляем кнопку в менеджер
         self.manager.add(restart_button)
 
+        to_menu_button = UIFlatButton(
+            text="В МЕНЮ",
+            width=200,
+            height=50,
+            size_hint=(None, None)
+        )
+
+        to_menu_button.center_x = self.window.width / 2
+        to_menu_button.center_y = self.window.height / 2 - 100
+
+        to_menu_button.on_click = self.to_menu
+
+        self.manager.add(to_menu_button)
+
     def on_restart_button_click(self, button):
         self.game_view.setup()
         self.window.show_view(self.game_view)
+
+    def to_menu(self, event):
+        from Menus import MenuView
+        self.window.show_view(MenuView())
 
     def on_draw(self):
         self.clear()

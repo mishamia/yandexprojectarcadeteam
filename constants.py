@@ -6,16 +6,22 @@ TILE_SCALING = 2
 WORLD_WIDTH = 1820
 WORLD_HEIGHT = 1820
 
+SCREEN_TITLE = "Космический мусорщик"
+
+LEVELS = {
+    1: {"time": 120,
+        "asteroid_count": 10,
+        "debris_count": 5,
+        "battery_count": 3},
+    2: {"time": 70,
+        "asteroid_count": 15,
+        "debris_count": 10,
+        "battery_count": 2},
+}
+
 DEAD_ZONE_W = int(SCREEN_WIDTH * 0.35)
 DEAD_ZONE_H = int(SCREEN_HEIGHT * 0.45)
 CAMERA_LERP = 1.0
-
-SCREEN_TITLE = "Космический мусорщик"
-
-TIME = 120
-ASTEROID_COUNT = 10
-DEBRIS_COUNT = 5
-BATTERY_COUNT = 3
 
 ROBOT_SPEED = 60
 ROBOT_BOOSTED_SPEED_BUFF = 90
