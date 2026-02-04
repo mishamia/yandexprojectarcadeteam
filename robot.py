@@ -11,7 +11,9 @@ ROBOT_SCALE = constants.ROBOT_SCALE
 
 class Robot(arcade.Sprite):
     def __init__(self, robot_scale=0.5):
-        super().__init__(":resources:images/space_shooter/playerShip2_orange.png", scale=robot_scale)
+        super().__init__()
+        self.texture = arcade.load_texture(":resources:images/space_shooter/playerShip2_orange.png")
+        self.scale = robot_scale
         self.health = 3
         self.energy = 100
         self.speed = ROBOT_SPEED

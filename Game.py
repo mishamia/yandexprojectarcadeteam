@@ -7,6 +7,7 @@ import constants
 from Debris import Debris
 from robot import Robot
 from Asteroid import Asteroid
+from battery import Battery
 from Pause import PauseView
 
 # Константы
@@ -18,8 +19,32 @@ DEAD_ZONE_W = constants.DEAD_ZONE_W
 DEAD_ZONE_H = constants.DEAD_ZONE_H
 CAMERA_LERP = constants.CAMERA_LERP
 ASTEROID_COUNT = constants.ASTEROID_COUNT
+BATTERY_COUNT = constants.BATTERY_COUNT
 TIME = constants.TIME
 DEBRIS_COUNT = constants.DEBRIS_COUNT
+
+
+def is_too_close(x, y, dist_need_away, away_from):
+    for debris in away_from:
+        if debris.has_collected:
+            continue
+        dx = x - debris.center_x
+        dy = y - debris.center_y
+        distance = (dx ** 2 + dy ** 2) ** 0.5
+        if distance < dist_need_away:
+            return True
+    return False
+
+
+def set_position_sprite(self, sprite, away_from, dist_need_away=100):
+    x = random.randint(300, WORLD_WIDTH - 300)
+    y = random.randint(300, WORLD_HEIGHT - 300)
+    while (is_too_close(x, y, dist_need_away, away_from)
+           or arcade.check_for_collision_with_list(sprite, self.recycling_base_list)):
+        x = random.randint(300, WORLD_WIDTH - 300)
+        y = random.randint(300, WORLD_HEIGHT - 300)
+    sprite.center_x = x
+    sprite.center_y = y
 
 
 class GameView(arcade.View):
@@ -70,13 +95,7 @@ class GameView(arcade.View):
         self.debris_list = arcade.SpriteList()
         for _ in range(DEBRIS_COUNT):
             debris = Debris(self.debris_list)
-            x = random.randint(50, WORLD_WIDTH - 50)
-            y = random.randint(50, WORLD_HEIGHT - 50)
-            while Debris.is_too_close(debris, x, y) and not arcade.check_for_collision_with_list(debris, self.recycling_base_list):
-                x = random.randint(50, WORLD_WIDTH - 50)
-                y = random.randint(50, WORLD_HEIGHT - 50)
-            debris.center_x = x
-            debris.center_y = y
+            set_position_sprite(self, sprite=debris, away_from=self.debris_list)
             self.debris_list.append(debris)
         self.recycled_debris_list = arcade.SpriteList()
 
@@ -84,7 +103,14 @@ class GameView(arcade.View):
         self.score = 0
         self.total_time = TIME
 
+        self.battery_list = arcade.SpriteList()
+        for _ in range(BATTERY_COUNT):
+            battery = Battery()
+            set_position_sprite(self, sprite=battery, away_from=self.battery_list)
+            self.battery_list.append(battery)
+
         self.batch = Batch()
+
 
     def on_draw(self):
         self.clear()
@@ -103,6 +129,7 @@ class GameView(arcade.View):
         self.debris_list.draw()
         self.recycling_base_list.draw()
         self.robot_list.draw()
+        self.battery_list.draw()
         self.recycling_bucket_list.draw()
 
         self.gui_camera.use()
@@ -145,14 +172,14 @@ class GameView(arcade.View):
             batch=self.batch
         )
 
-        health_text = arcade.Text(
-            "❤️" * self.robot.health,
-            self.width - 120,
-            self.height - 60,
-            arcade.color.WHITE,
-            20,
-            batch=self.batch
-        )
+        # health_text = arcade.Text(
+        #     "❤️" * self.robot.health,
+        #     self.width - 120,
+        #     self.height - 60,
+        #     arcade.color.WHITE,
+        #     20,
+        #     batch=self.batch
+        # )
 
         score_text = arcade.Text(
             f"Счёт: {self.score}",
