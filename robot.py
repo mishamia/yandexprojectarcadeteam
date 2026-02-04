@@ -7,14 +7,16 @@ SCREEN_HEIGHT = constants.SCREEN_HEIGHT
 ROBOT_SPEED = constants.ROBOT_SPEED
 ROBOT_BOOSTED_SPEED_BUFF = constants.ROBOT_BOOSTED_SPEED_BUFF
 ROBOT_SCALE = constants.ROBOT_SCALE
+ANIMATION_OF_BOOM_SPEED = constants.ANIMATION_OF_BOOM_SPEED
 
 
 class Robot(arcade.Sprite):
     def __init__(self, robot_scale=0.5):
         super().__init__()
         self.texture = arcade.load_texture(":resources:images/space_shooter/playerShip2_orange.png")
+        self.boom_sound = arcade.load_sound("sounds/epic_explosion.mp3")
         self.scale = robot_scale
-        self.health = 3
+        self.health = 1
         self.energy = 100
         self.speed = ROBOT_SPEED
         self.speed_buff = 0
@@ -33,7 +35,7 @@ class Robot(arcade.Sprite):
         if self.is_boosting:
             self.speed_buff = ROBOT_BOOSTED_SPEED_BUFF
             if self.energy > 0:
-                self.energy = self.energy - 0.5
+                self.energy -= 0.5
                 if self.energy <= 0:
                     self.energy = 0
                     self.is_boosting = False
@@ -42,8 +44,7 @@ class Robot(arcade.Sprite):
         else:
             self.speed_buff = 0
             if self.energy < 100:
-                self.energy = self.energy + 0.1
-                #1466
+                self.energy += 0.1
 
         if self.change_x != 0 or self.change_y != 0:
             angle_radians = math.atan2(self.change_x, self.change_y)
@@ -74,4 +75,5 @@ class Robot(arcade.Sprite):
         self.health = 0
         self.energy = 0
         self.score = 0
+        arcade.play_sound(self.boom_sound)
         self.texture = arcade.load_texture("images/effects/epic_explosion.png")

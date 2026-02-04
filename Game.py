@@ -104,6 +104,7 @@ class GameView(arcade.View):
         self.game_state = "PLAYING"
         self.score = 0
         self.total_time = TIME
+        self.defeat_timer = None
 
         self.battery_list = arcade.SpriteList()
         for _ in range(BATTERY_COUNT):
@@ -137,11 +138,6 @@ class GameView(arcade.View):
 
         self.draw_info()
 
-        if self.game_state == "DEFEAT":
-            self.do_defeat()
-        elif self.game_state == "END":
-            self.draw_end()
-
     def draw_info(self):
         energy_x = 10
         energy_y = self.height - 60
@@ -173,14 +169,14 @@ class GameView(arcade.View):
             batch=self.batch
         )
 
-        # health_text = arcade.Text(
-        #     "❤️" * self.robot.health,
-        #     self.width - 120,
-        #     self.height - 60,
-        #     arcade.color.WHITE,
-        #     20,
-        #     batch=self.batch
-        # )
+        health_text = arcade.Text(
+            "a" * self.robot.health,
+            self.width - 120,
+            self.height - 60,
+            arcade.color.WHITE,
+            20,
+            batch=self.batch
+        )
 
         score_text = arcade.Text(
             f"Счёт: {self.score}",
@@ -229,18 +225,47 @@ class GameView(arcade.View):
         self.batch.draw()
 
     def on_update(self, delta_time):
-        if not self.game_state == "PLAYING":
+        if self.total_time > 0:
+            self.total_time -= delta_time
+        else:
+            self.total_time = 0
+            if self.game_state == "PLAYING":
+                self.game_state = "END"
+                self.do_time_out()
+                return
+
+        if self.game_state == "DEFEAT":
+            if self.defeat_timer is None:
+                self.defeat_timer = self.total_time
+
+            time_since_defeat = self.total_time - self.defeat_timer
+            if time_since_defeat <= -2.0:
+                self.do_defeat()
+                self.defeat_timer = None
             return
 
-        if self.robot.health <= 0:
-            self.game_state = "DEFEAT"
+        if self.game_state != "PLAYING":
+            return
 
-        for debris in self.debris_list:
-            if arcade.check_for_collision(debris, self.recycling_bucket) and not debris.has_collected:
-                self.score += debris.score_for_collect
-                self.recycled_debris_list.append(debris)
-                self.debris_list.remove(debris)
-            if self.robot.space_hold_start is not None:
+        self.asteroids_list.update()
+        self.debris_list.update()
+        self.robot_list.update()
+        self.physics_engine.update()
+
+        for asteroid in self.asteroids_list:
+            if arcade.check_for_collision(self.robot, asteroid):
+                asteroid.has_destroyed = True
+                if self.robot.health > 0:
+                    self.robot.health -= 1
+                    if self.robot.health <= 0:
+                        self.robot.boom()
+                        self.game_state = "DEFEAT"
+                        self.defeat_timer = None
+                break
+
+        if (self.robot.space_hold_start is not None
+                and self.robot.debris_caring is None):
+            for debris in self.debris_list:
                 if arcade.check_for_collision(self.robot, debris):
                     hold_duration = self.robot.space_hold_start - self.total_time
                     if hold_duration >= debris.collect_time:
@@ -248,21 +273,14 @@ class GameView(arcade.View):
                         debris.has_collected = True
                         self.robot.space_hold_start = None
                     break
-            else:
-                self.robot.space_hold_start = None
 
-        self.asteroids_list.update()
-        self.robot_list.update()
-        if self.total_time > 0:
-            self.total_time -= delta_time
-        else:
-            self.total_time = 0
-            self.game_state = "END"
-
-        for asteroid in self.asteroids_list:
-            if arcade.check_for_collision(self.robot, asteroid):
-                asteroid.has_destroyed = True
-                self.robot.health -= 1 if self.robot.health > 0 else 0
+        for debris in self.debris_list:
+            if (not debris.has_collected
+                    and arcade.check_for_collision(debris, self.recycling_bucket)):
+                self.score += debris.score_for_collect
+                self.recycled_debris_list.append(debris)
+                self.debris_list.remove(debris)
+                break
 
         self.debris_list.update()
         self.physics_engine.update()
@@ -300,9 +318,7 @@ class GameView(arcade.View):
 
         smooth_x = (1 - CAMERA_LERP) * cam_x + CAMERA_LERP * target_x
         smooth_y = (1 - CAMERA_LERP) * cam_y + CAMERA_LERP * target_y
-        self.cam_target = (smooth_x, smooth_y)
-
-        self.world_camera.position = (self.cam_target[0], self.cam_target[1])
+        self.world_camera.position = (smooth_x, smooth_y)
 
     def on_key_press(self, key, modifiers):
         if self.robot.defeated:
@@ -346,11 +362,10 @@ class GameView(arcade.View):
             self.robot.space_hold_start = None
 
     def do_defeat(self):
-        self.robot.boom()
         defeat_view1 = DefeatView(self)
         self.window.show_view(defeat_view1)
 
-    def draw_end(self):
+    def do_time_out(self):
         self.robot.freeze()
         time_out_view1 = TimeOutView(self)
         self.window.show_view(time_out_view1)
