@@ -20,10 +20,6 @@ TILE_SCALING = constants.TILE_SCALING
 DEAD_ZONE_W = constants.DEAD_ZONE_W
 DEAD_ZONE_H = constants.DEAD_ZONE_H
 CAMERA_LERP = constants.CAMERA_LERP
-ASTEROID_COUNT = constants.ASTEROID_COUNT
-BATTERY_COUNT = constants.BATTERY_COUNT
-TIME = constants.TIME
-DEBRIS_COUNT = constants.DEBRIS_COUNT
 
 
 def is_too_close(x, y, dist_need_away, away_from):
@@ -50,8 +46,15 @@ def set_position_sprite(self, sprite, away_from, dist_need_away=100):
 
 
 class GameView(arcade.View):
-    def __init__(self):
+    def __init__(self, level):
         super().__init__()
+        self.level = level
+
+        self.time = constants.LEVELS[level]["time"]
+        self.asteroid_count = constants.LEVELS[level]["asteroid_count"]
+        self.debris_count = constants.LEVELS[level]["debris_count"]
+        self.battery_count = constants.LEVELS[level]["battery_count"]
+
         self.texture_background = arcade.load_texture("images/backgrounds/stars.png")
 
     def setup(self):
@@ -90,12 +93,12 @@ class GameView(arcade.View):
         self.physics_engine = arcade.PhysicsEngineSimple(self.robot, (self.collisions_list, self.recycling_base_list))
 
         self.asteroids_list = arcade.SpriteList()
-        for _ in range(ASTEROID_COUNT):
+        for _ in range(self.asteroid_count):
             asteroid = Asteroid()
             self.asteroids_list.append(asteroid)
 
         self.debris_list = arcade.SpriteList()
-        for _ in range(DEBRIS_COUNT):
+        for _ in range(self.debris_count):
             debris = Debris(self.debris_list)
             set_position_sprite(self, sprite=debris, away_from=self.debris_list)
             self.debris_list.append(debris)
@@ -103,10 +106,10 @@ class GameView(arcade.View):
 
         self.game_state = "PLAYING"
         self.score = 0
-        self.total_time = TIME
+        self.total_time = self.time
 
         self.battery_list = arcade.SpriteList()
-        for _ in range(BATTERY_COUNT):
+        for _ in range(self.battery_count):
             battery = Battery()
             set_position_sprite(self, sprite=battery, away_from=self.battery_list)
             self.battery_list.append(battery)

@@ -95,13 +95,13 @@ class levelsMenuView(arcade.View):
 
     def first_level_start(self, event):
         """Обработчик нажатия кнопки."""
-        game_view = GameView()  # Создаём игровой вид
+        game_view = GameView(1)  # Создаём игровой вид
         game_view.setup()
         self.window.show_view(game_view)  # Переключаемся на него
 
     def second_level_start(self, event):
         """Обработчик нажатия кнопки."""
-        game_view = GameView()  # Создаём игровой вид
+        game_view = GameView(2)  # Создаём игровой вид
         game_view.setup()
         self.window.show_view(game_view)  # Переключаемся на него
 
