@@ -115,7 +115,7 @@ class GameView(arcade.View):
         )
 
         health_text = arcade.Text(
-            "a" * self.robot.health,
+            "❤️" * self.robot.health,
             self.width - 120,
             self.height - 60,
             arcade.color.WHITE,
