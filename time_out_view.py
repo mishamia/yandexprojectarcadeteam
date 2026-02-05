@@ -91,8 +91,7 @@ class TimeOutView(arcade.View):
             if username:
                 self._save_to_db(username, self.game_view.level, self.game_view.score)
                 # Вернуться в меню или показать сообщение
-                from Menus import MenuView
-                self.window.show_view(MenuView())
+                self.show_save_success()
             else:
                 # Можно показать ошибку: "Имя не может быть пустым"
                 pass
@@ -139,6 +138,43 @@ class TimeOutView(arcade.View):
                 "UPDATE users SET passings = ?, best_score = ? WHERE id = ?",
                 (new_passings, new_best, user_id)
             )
+
+    def show_save_success(self):
+        """Показывает экран успешного сохранения."""
+        self.manager.clear()  # Убираем предыдущий GUI
+
+        # Создаём layout
+        anchor = UIAnchorLayout()
+        box = UIBoxLayout(vertical=True, space_between=20)
+
+        # Заголовок
+        success_label = UILabel(
+            text="Результат успешно сохранён!",
+            font_size=24,
+            text_color=arcade.color.WHITE,
+            bold=True
+        )
+        box.add(success_label)
+
+        # Кнопка "В меню"
+        menu_button = UIFlatButton(text="В МЕНЮ", width=150, height=40)
+        box.add(menu_button)
+
+        # Обработчик нажатия
+        def go_to_menu(event):
+            from Menus import MenuView
+            menu_view = MenuView()
+            self.window.show_view(menu_view)
+
+        menu_button.on_click = go_to_menu
+
+        # Центрируем всё
+        anchor.add(box, anchor_x="center", anchor_y="center")
+        self.manager.add(anchor)
+
+        # Перерисовываем
+        self.clear()
+        self.manager.draw()
 
     def on_draw(self):
         self.clear()
