@@ -2,6 +2,7 @@ import arcade
 from arcade.gui import UIManager, UIFlatButton, UILabel
 
 from Game import GameView
+from Stats import StatsView
 
 
 class MenuView(arcade.View):
@@ -40,10 +41,28 @@ class MenuView(arcade.View):
         # Добавляем кнопку в менеджер
         self.manager.add(start_button)
 
+        stats_button = UIFlatButton(
+            text="СТАТИСТИКА",
+            width=200,
+            height=50,
+            size_hint=(None, None)
+        )
+
+        stats_button.center_x = self.window.width / 2
+        stats_button.center_y = self.window.height / 2 - 50
+
+        stats_button.on_click = self.show_stats
+
+        self.manager.add(stats_button)
+
     def on_start_button_click(self, event):
         """Обработчик нажатия кнопки."""
         levels_menu_view = levelsMenuView()
         self.window.show_view(levels_menu_view)  # Переключаемся на него
+
+    def show_stats(self, event):
+        stats_view = StatsView()
+        self.window.show_view(stats_view)
 
     def on_draw(self):
         self.clear()
