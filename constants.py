@@ -14,11 +14,16 @@ LEVELS = {
         "debris_count": 5,
         "battery_count": 3,
         "repair_kits_count": 3},
-    2: {"time": 70,
+    2: {"time": 90,
         "asteroid_count": 15,
         "debris_count": 10,
         "battery_count": 2,
         "repair_kits_count": 2},
+    3: {"time": 60,
+        "asteroid_count": 15,
+        "debris_count": 15,
+        "battery_count": 1,
+        "repair_kits_count": 0}
 }
 
 DEAD_ZONE_W = int(SCREEN_WIDTH * 0.35)
