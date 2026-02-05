@@ -1,8 +1,10 @@
 import random
 
 import arcade
+from boom_sprite import Explosion
 from pyglet.graphics import Batch
 
+import boom_sprite
 import constants
 from debris import Debris
 from defeat_view import DefeatView
@@ -11,9 +13,9 @@ from robot import Robot
 from asteroid import Asteroid
 from battery import Battery
 from pause_view import PauseView
+from time_out_view import TimeOutView
 
 # Константы
-from time_out_view import TimeOutView
 
 WORLD_WIDTH = constants.WORLD_WIDTH
 WORLD_HEIGHT = constants.WORLD_HEIGHT
@@ -90,6 +92,8 @@ class GameView(arcade.View):
         self.robot.center_y = self.recycling_base.center_y
         self.robot_list.append(self.robot)
 
+        self.explosion_list = arcade.SpriteList()
+
         self.world_width = int(self.tile_map.width * self.tile_map.tile_width * TILE_SCALING)
         self.world_height = int(self.tile_map.height * self.tile_map.tile_height * TILE_SCALING)
         self.physics_engine = arcade.PhysicsEngineSimple(self.robot, (self.collisions_list, self.recycling_base_list))
@@ -145,6 +149,7 @@ class GameView(arcade.View):
         self.batterys_list.draw()
         self.repair_kits_list.draw()
         self.recycling_bucket_list.draw()
+        self.explosion_list.draw()
 
         self.gui_camera.use()
 
@@ -237,6 +242,8 @@ class GameView(arcade.View):
         self.batch.draw()
 
     def on_update(self, delta_time):
+        self.explosion_list.update()
+
         if self.total_time > 0:
             self.total_time -= delta_time
         else:
@@ -271,6 +278,8 @@ class GameView(arcade.View):
                     self.robot.health -= 1
                     if self.robot.health <= 0:
                         self.robot.boom()
+                        explosion = Explosion(self.robot.center_x + 30, self.robot.center_y)
+                        self.explosion_list.append(explosion)
                         self.game_state = "DEFEAT"
                         self.defeat_timer = None
                 break
