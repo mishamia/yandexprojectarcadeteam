@@ -107,25 +107,37 @@ class TimeOutView(arcade.View):
         self.clear()
         self.manager.draw()
 
-    def _save_to_db(self, username, level, score):
-        """Сохраняет результат в БД."""
+    def _save_to_db(self, username: str, level: int, score: int):
+        """Сохраняет результат и обновляет статистику пользователя."""
         with get_db_connection() as conn:
-            # Вставляем или получаем user_id
-            cursor = conn.execute(
-                "INSERT OR IGNORE INTO users (username) VALUES (?)",
+            # Убедимся, что пользователь существует
+            conn.execute(
+                "INSERT OR IGNORE INTO users (username, passings, best_score) VALUES (?, 0, 0)",
                 (username,)
             )
-            # Получаем user_id
+
+            # Получаем текущие значения
             cursor = conn.execute(
-                "SELECT id FROM users WHERE username = ?",
+                "SELECT id, passings, best_score FROM users WHERE username = ?",
                 (username,)
             )
-            user_id = cursor.fetchone()["id"]
+            user = cursor.fetchone()
+            user_id = user["id"]
+            current_best = user["best_score"]
 
             # Сохраняем прохождение
             conn.execute(
                 "INSERT INTO passings (user_id, level, score) VALUES (?, ?, ?)",
                 (user_id, level, score)
+            )
+
+            # Обновляем статистику пользователя
+            new_passings = user["passings"] + 1
+            new_best = max(current_best, score)
+
+            conn.execute(
+                "UPDATE users SET passings = ?, best_score = ? WHERE id = ?",
+                (new_passings, new_best, user_id)
             )
 
     def on_draw(self):
