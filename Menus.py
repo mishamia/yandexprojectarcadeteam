@@ -49,7 +49,7 @@ class MenuView(arcade.View):
         )
 
         stats_button.center_x = self.window.width / 2
-        stats_button.center_y = self.window.height / 2 - 50
+        stats_button.center_y = self.window.height / 2 - 75
 
         stats_button.on_click = self.show_stats
 
