@@ -1,5 +1,7 @@
 import arcade
-from arcade.gui import UIManager, UILabel, UIFlatButton
+from arcade.gui import UIManager, UILabel, UIFlatButton, UIAnchorLayout, UIBoxLayout, UIInputText
+
+from db_manager import get_db_connection
 
 
 class TimeOutView(arcade.View):
@@ -45,9 +47,86 @@ class TimeOutView(arcade.View):
         # Добавляем кнопку в менеджер
         self.manager.add(restart_button)
 
+        save_result_button = UIFlatButton(
+            text="СОХРАНИТЬ РЕЗУЛЬТАТ",
+            width=200,
+            height=50,
+            size_hint=(None, None)
+        )
+
+        save_result_button.center_x = self.window.width / 2
+        save_result_button.center_y = self.window.height / 2 - 100
+
+        save_result_button.on_click = self.save_result
+
+        self.manager.add(save_result_button)
+
     def on_restart_button_click(self, button):
         self.game_view.setup()
         self.window.show_view(self.game_view)
+
+    def save_result(self, event):
+        """Показывает диалог ввода имени и сохраняет результат."""
+        self.manager.clear()
+
+        # Создаём layout
+        anchor = UIAnchorLayout()
+        box = UIBoxLayout(vertical=True, space_between=10)
+
+        # Заголовок
+        title = UILabel(text="Введите имя:", font_size=20, text_color=arcade.color.WHITE)
+        box.add(title)
+
+        # Поле ввода
+        input_field = UIInputText(width=200, text="")
+        box.add(input_field)
+
+        # Кнопка "Сохранить"
+        save_btn = UIFlatButton(text="Сохранить", width=100)
+        box.add(save_btn)
+
+        # Обработка нажатия
+        def on_save_click(event):
+            username = input_field.text.strip()
+            if username:
+                self._save_to_db(username, self.game_view.level, self.game_view.score)
+                # Вернуться в меню или показать сообщение
+                from Menus import MenuView
+                self.window.show_view(MenuView())
+            else:
+                # Можно показать ошибку: "Имя не может быть пустым"
+                pass
+
+        save_btn.on_click = on_save_click
+
+        # Центрируем
+        anchor.add(box, anchor_x="center", anchor_y="center")
+        self.manager.add(anchor)
+
+        # Перерисовываем
+        self.clear()
+        self.manager.draw()
+
+    def _save_to_db(self, username, level, score):
+        """Сохраняет результат в БД."""
+        with get_db_connection() as conn:
+            # Вставляем или получаем user_id
+            cursor = conn.execute(
+                "INSERT OR IGNORE INTO users (username) VALUES (?)",
+                (username,)
+            )
+            # Получаем user_id
+            cursor = conn.execute(
+                "SELECT id FROM users WHERE username = ?",
+                (username,)
+            )
+            user_id = cursor.fetchone()["id"]
+
+            # Сохраняем прохождение
+            conn.execute(
+                "INSERT INTO passings (user_id, level, score) VALUES (?, ?, ?)",
+                (user_id, level, score)
+            )
 
     def on_draw(self):
         self.clear()

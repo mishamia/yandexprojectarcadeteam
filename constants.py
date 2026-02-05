@@ -9,7 +9,7 @@ WORLD_HEIGHT = 1820
 SCREEN_TITLE = "Космический мусорщик"
 
 LEVELS = {
-    1: {"time": 120,
+    1: {"time": 10,
         "asteroid_count": 10,
         "debris_count": 5,
         "battery_count": 3,
