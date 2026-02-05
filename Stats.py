@@ -1,5 +1,7 @@
 import arcade
 from arcade.gui import UIManager, UIFlatButton
+from pyglet.graphics import Batch
+
 from db_manager import get_db_connection
 
 
@@ -9,6 +11,7 @@ class StatsView(arcade.View):
         self.background_color = arcade.color.BLUE_GRAY
         self.manager = UIManager()
         self.players = []
+        self.batch = Batch()
 
     def on_show_view(self):
         self.manager.enable()
@@ -39,14 +42,15 @@ class StatsView(arcade.View):
     def on_draw(self):
         self.clear()
 
-        arcade.draw_text(
+        arcade.Text(
             "СТАТИСТИКА ИГРОКОВ",
             self.window.width // 2,
             self.window.height - 80,
             arcade.color.GOLD,
             font_size=28,
             anchor_x="center",
-            bold=True
+            bold=True,
+            batch=self.batch
         )
 
         # Позиции колонок по иксу
@@ -56,10 +60,10 @@ class StatsView(arcade.View):
         x_passings = self.window.width // 2 + 180
 
         # Заголовки колонок
-        arcade.draw_text("№", x_place, self.window.height - 120, arcade.color.WHITE, 16, bold=True)
-        arcade.draw_text("Игрок", x_name, self.window.height - 120, arcade.color.WHITE, 16, bold=True)
-        arcade.draw_text("Счёт", x_score, self.window.height - 120, arcade.color.WHITE, 16, bold=True)
-        arcade.draw_text("Прохождений", x_passings, self.window.height - 120, arcade.color.WHITE, 16, bold=True)
+        arcade.Text("№", x_place, self.window.height - 120, arcade.color.WHITE, 16, bold=True, batch=self.batch)
+        arcade.Text("Игрок", x_name, self.window.height - 120, arcade.color.WHITE, 16, bold=True, batch=self.batch)
+        arcade.Text("Счёт", x_score, self.window.height - 120, arcade.color.WHITE, 16, bold=True, batch=self.batch)
+        arcade.Text("Прохождений", x_passings, self.window.height - 120, arcade.color.WHITE, 16, bold=True, batch=self.batch)
 
         # линия таблицы
         arcade.draw_line(
@@ -83,10 +87,11 @@ class StatsView(arcade.View):
             if len(name) > 15:
                 name = name[:12] + "..."
 
-            arcade.draw_text(str(i), x_place, y, arcade.color.LIGHT_GRAY, 14, bold=True)
-            arcade.draw_text(name, x_name, y, arcade.color.LIGHT_GRAY, 14, bold=True)
-            arcade.draw_text(str(player['best_score']), x_score, y, arcade.color.LIGHT_GRAY, 14, bold=True)
-            arcade.draw_text(str(player['passings']), x_passings, y, arcade.color.LIGHT_GRAY, 14, bold=True)
+            arcade.Text(str(i), x_place, y, arcade.color.LIGHT_GRAY, 14, bold=True, batch=self.batch)
+            arcade.Text(name, x_name, y, arcade.color.LIGHT_GRAY, 14, bold=True, batch=self.batch)
+            arcade.Text(str(player['best_score']), x_score, y, arcade.color.LIGHT_GRAY, 14, bold=True, batch=self.batch)
+            arcade.Text(str(player['passings']), x_passings, y, arcade.color.LIGHT_GRAY, 14, bold=True, batch=self.batch)
 
         # Рисуем кнопку назад
+        self.batch.draw()
         self.manager.draw()
