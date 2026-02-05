@@ -10,9 +10,9 @@ WORLD_HEIGHT = constants.WORLD_HEIGHT
 class Debris(arcade.Sprite):
     def __init__(self, neighbours_debris_list):
         super().__init__()
-        self.texture = arcade.load_texture("images/sprites/debris1.png")
         self.type_of_debris = random.randint(0, 2)
-        self.scale = [0.02, 0.03, 0.04][self.type_of_debris]
+        self.texture = arcade.load_texture(f"images/sprites/debris_sprites/debris{self.type_of_debris}.png")
+        self.scale = [0.2, 0.3, 0.3][self.type_of_debris]
         self.score_for_collect = [10, 25, 50][self.type_of_debris]
         self.collect_time = [0.3, 1.0, 1.5][self.type_of_debris]
         self.neighbours_debris = neighbours_debris_list

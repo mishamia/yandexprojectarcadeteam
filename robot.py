@@ -16,7 +16,7 @@ class Robot(arcade.Sprite):
         self.texture = arcade.load_texture(":resources:images/space_shooter/playerShip2_orange.png")
         self.boom_sound = arcade.load_sound("sounds/epic_explosion.mp3")
         self.scale = robot_scale
-        self.health = 1
+        self.health = 3
         self.energy = 100
         self.speed = ROBOT_SPEED
         self.speed_buff = 0

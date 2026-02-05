@@ -297,14 +297,18 @@ class GameView(arcade.View):
 
         if (self.robot.space_hold_start is not None
                 and self.robot.debris_caring is None):
+            in_collision = False
             for debris in self.debris_list:
                 if arcade.check_for_collision(self.robot, debris):
+                    in_collision = True
                     hold_duration = self.robot.space_hold_start - self.total_time
                     if hold_duration >= debris.collect_time:
                         self.robot.debris_caring = debris
                         debris.has_collected = True
                         self.robot.space_hold_start = None
                     break
+            if not in_collision:
+                self.robot.space_hold_start = None
 
         for debris in self.debris_list:
             if (not debris.has_collected
