@@ -45,6 +45,17 @@ def set_position_sprite(self, sprite, away_from, dist_need_away=100):
     sprite.center_x = x
     sprite.center_y = y
 
+def draw_heart(x, y, size=10, color=arcade.color.RED):
+    """Рисует сердечко"""
+    arcade.draw_circle_filled(x - size // 2, y + size // 2, size // 2, color)
+    arcade.draw_circle_filled(x + size // 2, y + size // 2, size // 2, color)
+    points = [
+        (x - size, y + size // 2),
+        (x + size, y + size // 2),
+        (x, y - size // 2)
+    ]
+    arcade.draw_polygon_filled(points, color)
+
 
 class GameView(arcade.View):
     def __init__(self, level):
@@ -181,14 +192,14 @@ class GameView(arcade.View):
             batch=self.batch
         )
 
-        health_text = arcade.Text(
-            "a" * self.robot.health,
-            self.width - 120,
-            self.height - 60,
-            arcade.color.WHITE,
-            20,
-            batch=self.batch
-        )
+        heart_x = self.width - 120
+        heart_y = self.window.height - 60
+        for i in range(3):
+            if i < (3 - self.robot.health):
+                color = arcade.color.GRAY
+            else:
+                color = arcade.color.RED
+            draw_heart(heart_x + i * 25, heart_y, size=12, color=color)
 
         score_text = arcade.Text(
             f"Счёт: {self.score}",
